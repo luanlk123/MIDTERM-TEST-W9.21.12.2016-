@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEIC 700+ CBT • Week 9 Reading & Vocabulary Test (100 Câu)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --toeic-navy: #0B2545;
+      --toeic-navy-light: #133B6E;
+      --toeic-teal: #0F766E;
+      --toeic-teal-soft: #F0FDFA;
+      --toeic-amber: #D97706;
+      --toeic-border: #CBD5E1;
+      --bg-app: #F1F5F9;
+      --text-main: #0F172A;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+    }
+    .toeic-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .split-container {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .pane-left {
+      width: 36%;
+      min-width: 280px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-right: 1px solid var(--toeic-border);
+    }
+    .resizer {
+      width: 7px;
+      cursor: col-resize;
+      background: #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    .resizer:hover, .resizer.dragging {
+      background: #5EEAD4;
+    }
+    .resizer::after {
+      content: '';
+      width: 2px;
+      height: 38px;
+      border-radius: 2px;
+      background: #64748B;
+    }
+    .pane-right {
+      flex: 1;
+      min-width: 320px;
+      overflow-y: auto;
+      background: #F8FAFC;
+    }
+    @media (max-width: 960px) {
+      .toeic-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .split-container { flex-direction: column; overflow: visible; }
+      .pane-left { width: 100% !important; border-right: none; border-bottom: 2px solid var(--toeic-border); max-height: none; }
+      .resizer { display: none; }
+      .pane-right { overflow: visible; }
+    }
+    .opt-card {
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      transition: all 0.14s ease;
+    }
+    .opt-card:hover:not(:disabled) {
+      border-color: #0F766E;
+      background: #F0FDFA;
+    }
+    .opt-card.selected {
+      border-color: #0F766E;
+      background: #CCFBF1;
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18);
+    }
+    .opt-card.correct {
+      border-color: #16A34A !important;
+      background: #DCFCE7 !important;
+      color: #14532D !important;
+    }
+    .opt-card.wrong {
+      border-color: #DC2626 !important;
+      background: #FEE2E2 !important;
+      color: #7F1D1D !important;
+    }
+    .bubble-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      border: 1.5px solid #94A3B8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: #F8FAFC;
+      color: #334155;
+      transition: all 0.14s ease;
+    }
+    .opt-card.selected .bubble-letter {
+      background: #0F766E;
+      border-color: #0F766E;
+      color: #FFFFFF;
+    }
+    .opt-card.correct .bubble-letter {
+      background: #16A34A;
+      border-color: #16A34A;
+      color: #FFFFFF;
+    }
+    .opt-card.wrong .bubble-letter {
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
+    }
+    .q-dot {
+      min-width: 28px;
+      height: 26px;
+      padding: 0 4px;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.12s ease;
+    }
+    .q-dot:hover { border-color: #0F766E; color: #0F766E; }
+    .q-dot.answered { background: #0B2545; border-color: #0B2545; color: #FFFFFF; }
+    .q-dot.correct { background: #16A34A; border-color: #16A34A; color: #FFFFFF; }
+    .q-dot.wrong { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+    .q-dot.flagged::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 1.5px solid #FFFFFF;
+    }
+    .font-scale-sm { font-size: 13.5px; }
+    .font-scale-md { font-size: 15px; }
+    .font-scale-lg { font-size: 17px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .q-highlight {
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.35) !important;
+      border-color: #0F766E !important;
+    }
+  </style>
+</head>
+<body>
+<div class="toeic-shell">
+  <!-- TOP TOEIC CBT HEADER -->
+  <header class="bg-[#0B2545] text-white px-3 sm:px-5 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0F766E] to-[#14B8A6] border border-teal-300/60 flex items-center justify-center shrink-0 shadow-sm" title="TOEIC 700+ CBT">
+        <svg viewBox="0 0 48 48" class="w-8 h-8" aria-label="TOEIC CBT Logo">
+          <rect x="4" y="6" width="40" height="36" rx="8" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+          <path d="M12 18 H36 M24 18 V34" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="34" cy="30" r="4.5" fill="#F59E0B"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-teal-500/25 border border-teal-300/40 text-teal-200 text-[10px] font-black tracking-wider uppercase shrink-0">TOEIC 700+ CBT</span>
+          <span class="font-extrabold text-xs sm:text-sm tracking-wide truncate">WEEK 9 — READING &amp; VOCABULARY TEST</span>
+        </div>
+        <div class="text-[11px] text-slate-300 truncate mt-0.5">
+          100 Câu (60 Trắc nghiệm • 40 Điền từ) • 60 phút • Ấn NỘP BÀI để chấm điểm &amp; xem giải thích chi tiết
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Live Progress Pill -->
+      <div id="liveProgressPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white font-extrabold text-xs">
+        <span>📝</span>
+        <span id="liveProgressText">0/100 câu</span>
+      </div>
+
+      <!-- 60-Min Countdown Timer Pill -->
+      <div id="timerBox" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-[#0B2545] font-extrabold text-xs sm:text-sm shadow-xs">
+        <span>⏱</span>
+        <span id="timerText">60:00</span>
+        <button id="timerToggleBtn" type="button" class="ml-0.5 text-[11px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700" title="Bắt đầu / Tạm dừng đồng hồ 60 phút">▶</button>
+      </div>
+
+      <!-- Font Size -->
+      <div class="hidden sm:flex items-center bg-white/10 rounded-lg border border-white/20 text-xs font-bold">
+        <button id="fontDownBtn" type="button" class="px-2 py-1 hover:bg-white/15 rounded-l-lg" title="Giảm cỡ chữ">A-</button>
+        <button id="fontUpBtn" type="button" class="px-2 py-1 hover:bg-white/15 rounded-r-lg border-l border-white/20" title="Tăng cỡ chữ">A+</button>
+      </div>
+
+      <!-- Account Login -->
+      <button id="accountBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1.5" title="Đăng nhập / Lưu tiến độ học sinh">
+        <span>👤</span>
+        <span id="accountLabel" class="max-w-[92px] truncate">Đăng nhập</span>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="soundBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1" title="Bật/tắt âm thanh Ting Ting">
+        <span id="soundIcon">🔔</span>
+        <span class="hidden lg:inline" id="soundText">Ting Ting</span>
+      </button>
+
+      <!-- Submit / Score Report & Reset -->
+      <button id="submitBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-[#D97706] text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm transition">
+        NỘP BÀI
+      </button>
+      <button id="resetBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/40 text-rose-100 text-xs font-bold flex items-center gap-1" title="Reset để làm lại toàn bộ từ đầu">
+        <span>↺</span>
+        <span class="hidden sm:inline">Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SECTION TABS BAR -->
+  <div class="bg-white border-b border-slate-200 px-3 sm:px-5 py-1.5 flex items-center justify-between gap-3 shrink-0">
+    <div id="partTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
+    <div id="headerStats" class="hidden md:flex items-center gap-3 text-xs font-bold text-slate-600 shrink-0 pl-2 border-l border-slate-200"></div>
+  </div>
+
+  <!-- SCORE REPORT BANNER (SHOWN AFTER SUBMIT) -->
+  <div id="scoreBanner" class="hidden bg-gradient-to-r from-[#F0FDFA] via-[#FFFFFF] to-[#FEF3C7] border-b-2 border-teal-200 px-4 py-3 shrink-0"></div>
+
+  <!-- MAIN TOEIC CBT SPLIT-SCREEN BODY -->
+  <div id="splitContainer" class="split-container font-scale-md">
+    <!-- LEFT PANE: BLUEPRINT, UNIT NAVIGATOR, ANALYTICS & STRATEGY -->
+    <section id="paneLeft" class="pane-left p-4 sm:p-5"></section>
+
+    <!-- DRAGGABLE DIVIDER -->
+    <div id="resizer" class="resizer" title="Kéo để chỉnh tỉ lệ chia đôi màn hình"></div>
+
+    <!-- RIGHT PANE: TOEIC QUESTIONS & OPTION-BY-OPTION EXPLANATIONS -->
+    <section id="paneRight" class="pane-right p-4 sm:p-6"></section>
+  </div>
+
+  <!-- BOTTOM TOEIC QUESTION PALETTE FOOTER -->
+  <footer class="bg-white border-t-2 border-slate-200 px-3 sm:px-5 py-2 shrink-0 z-20">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="prevPartBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">← Phần trước</button>
+        <button id="nextPartBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#115E59] text-xs font-bold text-white">Phần tiếp →</button>
+        <button id="paletteScopeBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700" title="Chuyển xem 20 câu phần này hoặc toàn bộ 100 câu">Phần này (20)</button>
+      </div>
+
+      <div id="questionPalette" class="flex items-center gap-1 overflow-x-auto py-1 flex-1 min-w-0 justify-start"></div>
+
+      <div class="hidden xl:flex items-center gap-2.5 text-[11px] font-semibold text-slate-500 shrink-0">
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#0B2545] inline-block"></span>Đã làm</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#16A34A] inline-block"></span>Đúng</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#DC2626] inline-block"></span>Sai</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B] inline-block"></span>Cờ xem lại</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- IN-PAGE CONFIRMATION MODAL -->
+<div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+    <h3 id="modalTitle" class="font-extrabold text-lg text-slate-900 mb-1.5"></h3>
+    <p id="modalDesc" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
+    <div class="flex justify-end gap-2">
+      <button id="modalCancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Hủy</button>
+      <button id="modalOk" type="button" class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-bold">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN JSON IMPORT INPUT -->
+<input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+
+<!-- ACCOUNT / LOGIN MODAL -->
+<div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div>
+        <h3 class="font-extrabold text-lg text-[#0B2545]">👤 Tài khoản &amp; Lưu tiến độ</h3>
+        <p class="text-xs text-slate-500">Mỗi học viên có bộ lưu bài làm và bảng điểm riêng.</p>
+      </div>
+      <button id="closeAccountModal" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+    </div>
+
+    <div id="currentUserBox" class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs flex items-center justify-between gap-2"></div>
+
+    <div class="space-y-2.5">
+      <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Đăng nhập / Tạo tài khoản mới</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <input id="loginNameInput" type="text" placeholder="Họ tên / Mã HV (VD: TOEIC-An)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0F766E]" />
+        <input id="loginPinInput" type="password" maxlength="6" placeholder="PIN (tùy chọn)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0F766E]" />
+      </div>
+      <button id="loginSubmitBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#0B2545] hover:bg-[#133B6E] text-white font-extrabold text-sm transition">
+        Đăng nhập &amp; Lưu tiến độ
+      </button>
+    </div>
+
+    <div id="savedUsersSection" class="space-y-2 hidden">
+      <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Tài khoản đã lưu trên máy này</div>
+      <div id="savedUsersList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex gap-2">
+        <button id="exportProgressBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold">⬇ Xuất file .JSON</button>
+        <button id="importProgressBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-bold">⬆ Nhập .JSON</button>
+      </div>
+      <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold hidden">Đăng xuất</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL SCORE REPORT MODAL -->
+<div id="scoreReportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs">
+  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+    <div class="bg-[#0B2545] text-white px-5 py-4 flex items-center justify-between gap-3 sticky top-0 z-10">
+      <div>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-300">TOEIC 700+ • WEEK 9 TEST</div>
+        <h3 class="font-black text-lg sm:text-xl">🏆 Bảng Điểm Tổng Kết</h3>
+      </div>
+      <button id="closeScoreModal" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+    </div>
+    <div id="scoreReportBody" class="p-5 space-y-4"></div>
+    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 sticky bottom-0">
+      <div class="flex flex-wrap gap-2">
+        <button id="copyScoreBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-extrabold">📋 Sao chép bảng điểm</button>
+        <button id="modalResetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">↺ Reset làm lại từ đầu</button>
+      </div>
+      <button id="closeScoreFooterBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">Xem lại bài làm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toastArea" class="fixed top-16 right-4 z-50 pointer-events-none flex flex-col gap-2 items-end"></div>
+
+<script>
+/* =========================================================
+   1. SOUND ENGINE (Web Audio API "Ting Ting" & "È È")
+   ========================================================= */
+const SoundFX = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, offset, dur, type = 'sine', vol = 0.16) {
+    const c = getCtx();
+    if (!c || !State.soundEnabled) return;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, c.currentTime + offset);
+    g.gain.setValueAtTime(0.001, c.currentTime + offset);
+    g.gain.exponentialRampToValueAtTime(vol, c.currentTime + offset + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + offset + dur);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start(c.currentTime + offset);
+    o.stop(c.currentTime + offset + dur + 0.02);
+  }
+  return {
+    correct() {
+      tone(1046.5, 0, 0.22, 'sine', 0.18);
+      tone(1318.5, 0.08, 0.28, 'sine', 0.20);
+      tone(1568.0, 0.16, 0.34, 'triangle', 0.14);
+    },
+    wrong() {
+      tone(310, 0, 0.16, 'sawtooth', 0.14);
+      tone(295, 0, 0.16, 'triangle', 0.18);
+      tone(215, 0.14, 0.28, 'sawtooth', 0.15);
+      tone(185, 0.14, 0.30, 'triangle', 0.20);
+    },
+    click() {
+      tone(640, 0, 0.05, 'sine', 0.05);
+    },
+    fanfare() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => tone(n, i * 0.08, 0.3, 'triangle', 0.15));
+      if (typeof confetti === 'function') {
+        try { confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } }); } catch (e) {}
+      }
+    }
+  };
+})();
+
+/* =========================================================
+   2. TOEIC WEEK 9 DATA (5 SECTIONS • 100 ITEMS)
+   ========================================================= */
+const PARTS = [
+  {
+    id: 'u1',
+    group: 'Reading',
+    short: 'Unit 1: Nouns & Pronouns',
+    tabLabel: 'U1: Nouns',
+    range: [1, 20],
+    title: 'READING UNIT 1: NOUNS & PRONOUNS (Questions 1–20)',
+    source: 'TOEIC Preparation LC + RC Vol. 1 — Unit 1',
+    tips: [
+      '<b>Danh từ không đếm được (Uncountable):</b> <i>advice, information, equipment, furniture</i> — không thêm <code>-s</code>, không đi với <code>a/an</code> hoặc <code>many</code>.',
+      '<b>Phân biệt đại từ:</b> Chủ ngữ (<i>they</i>) • Tân ngữ (<i>them, us, me</i>) • Tính từ sở hữu + N (<i>their, your</i>) • Đại từ sở hữu đứng độc lập (<i>theirs, hers, yours</i>) • Phản thân (<i>themselves</i>).',
+      '<b>Đuôi danh từ TOEIC hay gặp:</b> <code>-tion</code> (<i>confirmation, identification</i>), <code>-al</code> (<i>proposal</i>), <code>-ness</code> (<i>happiness</i>), <code>-ant</code> chỉ người (<i>assistant</i>).'
+    ]
+  },
+  {
+    id: 'u2',
+    group: 'Reading',
+    short: 'Unit 2: Adj & Adv',
+    tabLabel: 'U2: Adj & Adv',
+    range: [21, 40],
+    title: 'READING UNIT 2: ADJECTIVES & ADVERBS (Questions 21–40)',
+    source: 'TOEIC Preparation LC + RC Vol. 1 — Unit 2',
+    tips: [
+      '<b>Tính từ (ADJ):</b> đứng trước danh từ (<i>a persuasive presentation</i>), sau động từ nối (<i>looks comfortable</i>), hoặc sau <code>make + O + ADJ</code> (<i>makes the process easier</i>).',
+      '<b>Bẫy đuôi -ly:</b> <code>friendly</code> là <b>tính từ</b> (N + ly), không phải trạng từ!',
+      '<b>Bẫy nghĩa hay thi:</b> <code>work hard</code> (làm việc chăm chỉ) ≠ <code>hardly</code> (hầu như không).',
+      '<b>So sánh:</b> bằng (<code>as + adv/adj + as</code>), hơn với từ dài/trạng từ <code>-ly</code> (<code>more efficient / more quietly</code>), nhất bất quy tắc (<code>good/well → best</code>).'
+    ]
+  },
+  {
+    id: 'v1',
+    group: 'Vocabulary',
+    short: 'Lesson 1: Contracts',
+    tabLabel: 'V1: Contracts',
+    range: [41, 60],
+    title: 'VOCABULARY LESSON 1: CONTRACTS (Questions 41–60)',
+    source: '600 Essential Words for the TOEIC Test — Lesson 1',
+    tips: [
+      '<b>Cụm động từ & Collocation vàng:</b> <code>abide by</code> (tuân thủ), <code>resolve a dispute</code> (giải quyết tranh chấp), <code>engage a lawyer</code> (thuê luật sư), <code>be obligated to V</code> (có nghĩa vụ phải).',
+      '<b>Từ khóa hợp đồng:</b> <code>provision</code> (điều khoản), <code>party / parties</code> (các bên tham gia), <code>assurance</code> (lời cam đoan/đảm bảo), <code>agreement</code> (thỏa thuận), <code>cancellation</code> (sự hủy bỏ).',
+      '<b>Động từ văn phòng:</b> <code>determine whether...</code> (xác định xem liệu...), <code>establish an office</code> (mở/thành lập văn phòng).'
+    ]
+  },
+  {
+    id: 'v2',
+    group: 'Vocabulary',
+    short: 'Lesson 2: Marketing',
+    tabLabel: 'V2: Marketing',
+    range: [61, 80],
+    title: 'VOCABULARY LESSON 2: MARKETING (Questions 61–80)',
+    source: '600 Essential Words for the TOEIC Test — Lesson 2',
+    tips: [
+      '<b>Khái niệm tiếp thị:</b> <code>fad</code> (trào lưu nhất thời), <code>competition</code> (sự cạnh tranh), <code>market share / share of the market</code> (thị phần), <code>market (v)</code> (tiếp thị/quảng bá sản phẩm).',
+      '<b>Động từ & cấu trúc:</b> <code>attract customers</code> (thu hút khách), <code>convince sb that...</code> (thuyết phục ai rằng...), <code>consume electricity</code> (tiêu thụ điện), <code>compare prices</code> (so sánh giá).',
+      '<b>Họ từ hay bẫy:</b> <code>customer satisfaction</code> (n), <code>techniques of persuasion</code> (n), <code>productive meeting/session</code> (adj — hiệu quả).'
+    ]
+  },
+  {
+    id: 'v3',
+    group: 'Vocabulary',
+    short: 'Lesson 3: Warranties',
+    tabLabel: 'V3: Warranties',
+    range: [81, 100],
+    title: 'VOCABULARY LESSON 3: WARRANTIES (Questions 81–100)',
+    source: '600 Essential Words for the TOEIC Test — Lesson 3',
+    tips: [
+      '<b>Thuật ngữ bảo hành:</b> <code>cover damage</code> (chi trả/bảo hành hư hỏng), <code>expiration / expiry date</code> (ngày hết hạn), <code>reputation</code> (uy tín), <code>characteristic</code> (đặc điểm), <code>consequence</code> (hậu quả).',
+      '<b>Cấu trúc hay gặp:</b> <code>require sb to V</code> (yêu cầu ai làm gì), <code>protect sth from damage</code> (bảo vệ khỏi hư hại), <code>make a promise</code> (đưa ra lời hứa), <code>a variety of + N(s/es)</code> (đa dạng các loại).',
+      '<b>Đọc hiểu suy luận (VD):</b> Chỉ kết luận đúng theo phạm vi điều khoản nêu ra — không suy diễn quá lời nói của nhân viên (<i>imply</i> = ngụ ý).'
+    ]
+  }
+];
+
+const QUESTIONS = [{"num": 1, "part": "u1", "level": "NB", "type": "mcq", "sub": "RECOGNITION (NHẬN BIẾT) • Questions 1–6", "prompt": "Which word is an uncountable noun?", "options": ["A. advice", "B. employees", "C. chairs", "D. receipts"], "answer": "A. advice", "correctWhy": "<b>advice</b> (lời khuyên) là <b>danh từ không đếm được</b> (uncountable noun) trong tiếng Anh — không thêm <i>-s</i> và không dùng trực tiếp với <i>a/an</i> (muốn đếm phải dùng <i>a piece of advice</i>).", "wrongs": ["<b>B. employees</b> (nhân viên): danh từ đếm được số nhiều (số ít: <i>an employee</i>).", "<b>C. chairs</b> (ghế): danh từ đếm được số nhiều (số ít: <i>a chair</i>).", "<b>D. receipts</b> (biên lai/hóa đơn): danh từ đếm được số nhiều (số ít: <i>a receipt</i>)."]}, {"num": 2, "part": "u1", "level": "NB", "type": "mcq", "prompt": "Which word is a collective noun?", "options": ["A. happiness", "B. desk", "C. committee", "D. London"], "answer": "C. committee", "correctWhy": "<b>committee</b> (ủy ban/hội đồng) là <b>danh từ tập hợp</b> (collective noun), dùng một từ số ít để chỉ một nhóm gồm nhiều thành viên.", "wrongs": ["<b>A. happiness</b> (hạnh phúc): danh từ trừu tượng (abstract noun), chỉ trạng thái cảm xúc.", "<b>B. desk</b> (bàn làm việc): danh từ chung cụ thể đếm được (concrete common noun).", "<b>D. London</b> (Luân Đôn): danh từ riêng (proper noun), chỉ tên địa danh."]}, {"num": 3, "part": "u1", "level": "NB", "type": "mcq", "prompt": "Which word is a possessive pronoun?", "options": ["A. they", "B. theirs", "C. their", "D. them"], "answer": "B. theirs", "correctWhy": "<b>theirs</b> (của họ) là <b>đại từ sở hữu</b> (possessive pronoun), đứng độc lập để thay thế cho cụm <i>their + danh từ</i>.", "wrongs": ["<b>A. they</b> (họ): đại từ nhân xưng làm chủ ngữ (subject pronoun).", "<b>C. their</b> (của họ): tính từ sở hữu (possessive adjective/determiner), bắt buộc có danh từ theo sau.", "<b>D. them</b> (họ): đại từ nhân xưng làm tân ngữ (object pronoun)."]}, {"num": 4, "part": "u1", "level": "NB", "type": "mcq", "prompt": "In “The technician repaired the printer,” what is the function of “the printer”?", "options": ["A. Subject", "B. Subject complement", "C. Object of a preposition", "D. Direct object"], "answer": "D. Direct object", "correctWhy": "Trong câu <i>“The technician repaired the printer”</i>, ngoại động từ <b>repaired</b> (đã sửa) tác động trực tiếp lên <b>the printer</b> (máy in), nên nó là <b>tân ngữ trực tiếp</b> (Direct object).", "wrongs": ["<b>A. Subject</b> (Chủ ngữ): là <i>The technician</i> (người thực hiện hành động).", "<b>B. Subject complement</b> (Bổ ngữ chủ ngữ): chỉ xuất hiện sau động từ nối (linking verbs như <i>be, seem, become</i>), không đứng sau ngoại động từ hành động <i>repaired</i>.", "<b>C. Object of a preposition</b> (Tân ngữ của giới từ): phải đứng ngay sau giới từ (như <i>in, on, to</i>), ở đây không có giới từ."]}, {"num": 5, "part": "u1", "level": "NB", "type": "fill", "prompt": "Write the abstract noun formed from “happy”. ____________", "accepted": ["happiness"], "displayAnswer": "happiness", "correctWhy": "Từ tính từ <b>happy</b> (hạnh phúc), đổi <b>-y</b> sau phụ âm thành <b>-i</b> rồi thêm hậu tố danh từ <b>-ness</b> → <b>happiness</b> (niềm hạnh phúc — danh từ trừu tượng).", "pitfall": "Lỗi thường gặp: giữ nguyên chữ <i>y</i> viết thành <i>happyness</i> (sai chính tả) hoặc viết nhầm sang trạng từ <i>happily</i>."}, {"num": 6, "part": "u1", "level": "NB", "type": "fill", "prompt": "Write the object pronoun corresponding to “we”. ____________", "accepted": ["us"], "displayAnswer": "us", "correctWhy": "Đại từ nhân xưng chủ ngữ <b>we</b> (chúng tôi) có dạng <b>đại từ tân ngữ</b> (object pronoun) tương ứng là <b>us</b> (dùng sau động từ hoặc giới từ).", "pitfall": "Lỗi thường gặp: nhầm với tính từ sở hữu <i>our</i>, đại từ sở hữu <i>ours</i> hoặc đại từ phản thân <i>ourselves</i>."}, {"num": 7, "part": "u1", "level": "TH", "type": "mcq", "sub": "UNDERSTANDING (THÔNG HIỂU) • Questions 7–14", "prompt": "The director asked for more _____ before making a decision.", "options": ["A. informative", "B. informatively", "C. information", "D. inform"], "answer": "C. information", "correctWhy": "Sau lượng từ <b>more</b> (thêm) trong cụm tân ngữ của <i>ask for</i> cần một <b>danh từ</b>. <b>information</b> (thông tin — danh từ không đếm được) hoàn toàn phù hợp nghĩa: <i>Giám đốc yêu cầu thêm thông tin trước khi ra quyết định.</i>", "wrongs": ["<b>A. informative</b> (adj — nhiều thông tin, bổ ích): sai từ loại vì không có danh từ đứng sau để nó bổ nghĩa.", "<b>B. informatively</b> (adv — một cách bổ ích): trạng từ không thể làm tân ngữ sau <i>more</i>.", "<b>D. inform</b> (v — thông báo): động từ nguyên mẫu không thể đứng sau <i>asked for more</i>."]}, {"num": 8, "part": "u1", "level": "TH", "type": "mcq", "prompt": "Our _____ will contact you by Friday.", "options": ["A. assist", "B. assistance", "C. assisted", "D. assistant"], "answer": "D. assistant", "correctWhy": "Sau tính từ sở hữu <b>Our</b> và trước động từ chỉ hành động con người <b>will contact you</b> (sẽ liên hệ với bạn) cần một <b>danh từ chỉ người</b> → <b>assistant</b> (trợ lý).", "wrongs": ["<b>A. assist</b> (v — hỗ trợ): sai từ loại, không thể đứng sau <i>Our</i> làm chủ ngữ.", "<b>B. assistance</b> (n — sự hỗ trợ): tuy là danh từ nhưng là danh từ trừu tượng chỉ vật/việc, không thể tự thực hiện hành động <i>contact you</i>.", "<b>C. assisted</b> (v-ed/adj — được hỗ trợ): sai từ loại để làm chủ ngữ."]}, {"num": 9, "part": "u1", "level": "TH", "type": "mcq", "prompt": "The company purchased three pieces of _____ for the new office.", "options": ["A. equipments", "B. equipped", "C. equipping", "D. equipment"], "answer": "D. equipment", "correctWhy": "<b>equipment</b> (thiết bị) là <b>danh từ không đếm được</b> nên luôn giữ nguyên dạng không có <i>-s</i>, dùng sau cụm đơn vị đếm <i>three pieces of + N không đếm được</i>.", "wrongs": ["<b>A. equipments</b>: sai ngữ pháp vì <i>equipment</i> là danh từ không đếm được, không bao giờ thêm <i>-s</i>.", "<b>B. equipped</b> (v-ed/adj — được trang bị): sai từ loại, sau <i>pieces of</i> phải là danh từ.", "<b>C. equipping</b> (V-ing — việc trang bị): không dùng với <i>three pieces of</i>."]}, {"num": 10, "part": "u1", "level": "TH", "type": "mcq", "prompt": "The invoice belongs to Ms. Lee. It is _____.", "options": ["A. hers", "B. her", "C. herself", "D. she"], "answer": "A. hers", "correctWhy": "Vị trí cuối câu sau <i>It is</i> cần một <b>đại từ sở hữu</b> đứng độc lập để thay thế cho <i>her invoice</i> (hóa đơn của cô ấy) → <b>hers</b>.", "wrongs": ["<b>B. her</b>: tính từ sở hữu (cần danh từ đi kèm phía sau như <i>her invoice</i>) hoặc đại từ tân ngữ (sai nghĩa: <i>Nó là cô ấy</i>).", "<b>C. herself</b> (chính cô ấy): đại từ phản thân/nhấn mạnh, không dùng để chỉ quyền sở hữu của đồ vật.", "<b>D. she</b> (cô ấy): đại từ chủ ngữ, không thể dùng thay cho <i>her invoice</i>."]}, {"num": 11, "part": "u1", "level": "TH", "type": "mcq", "prompt": "The new employees introduced _____ to the manager.", "options": ["A. their", "B. them", "C. themselves", "D. theirs"], "answer": "C. themselves", "correctWhy": "Chủ ngữ (<i>The new employees</i> — các nhân viên mới) và tân ngữ là <b>cùng một đối tượng</b> (tự giới thiệu bản thân với quản lý), nên dùng <b>đại từ phản thân</b> số nhiều → <b>themselves</b>.", "wrongs": ["<b>A. their</b>: tính từ sở hữu, thiếu danh từ đi kèm phía sau.", "<b>B. them</b>: đại từ tân ngữ chỉ một nhóm người <i>khác</i>, không mang nghĩa tự giới thiệu bản thân.", "<b>D. theirs</b>: đại từ sở hữu (của họ), sai nghĩa hoàn toàn trong ngữ cảnh giới thiệu người."]}, {"num": 12, "part": "u1", "level": "TH", "type": "fill", "prompt": "The customer asked for a written ____________ of the booking. (confirm)", "accepted": ["confirmation"], "displayAnswer": "confirmation", "correctWhy": "Sau mạo từ + tính từ <b>a written</b> (một ... bằng văn bản) và trước giới từ <b>of</b> cần một <b>danh từ</b>. Danh từ của động từ <i>confirm</i> là <b>confirmation</b> (sự xác nhận / văn bản xác nhận).", "pitfall": "Lỗi thường gặp: giữ nguyên động từ <i>confirm</i> hoặc dùng tính từ <i>confirmed</i>."}, {"num": 13, "part": "u1", "level": "TH", "type": "fill", "prompt": "Please send the completed application to ____________. (I)", "accepted": ["me"], "displayAnswer": "me", "correctWhy": "Sau giới từ <b>to</b> cần một <b>đại từ tân ngữ</b> (object pronoun). Dạng tân ngữ của <i>I</i> là <b>me</b> (<i>Vui lòng gửi đơn đã điền xong cho tôi</i>).", "pitfall": "Lỗi thường gặp: điền nguyên <i>I</i> (chỉ dùng làm chủ ngữ) hoặc <i>my/mine</i>."}, {"num": 14, "part": "u1", "level": "TH", "type": "fill", "prompt": "A: Which invoices should I check? B: ____________ on my desk, please. (Use a demonstrative pronoun for plural items near the speaker.)", "accepted": ["these"], "displayAnswer": "These", "correctWhy": "<b>These</b> (những cái này) là <b>đại từ chỉ định</b> dùng cho <b>danh từ số nhiều</b> (<i>invoices</i>) ở <b>gần người nói</b> (<i>on my desk</i>).", "pitfall": "Lỗi thường gặp: dùng <i>This</i> (số ít), <i>Those</i> (số nhiều ở xa), hoặc <i>That</i> (số ít ở xa)."}, {"num": 15, "part": "u1", "level": "VD", "type": "mcq", "sub": "APPLICATION (VẬN DỤNG) • Questions 15–20", "prompt": "The office has space for ten people. We need _____ for the new staff, not ten separate rooms.", "options": ["A. additional furniture", "B. many furniture", "C. furnitures", "D. a furniture"], "answer": "A. additional furniture", "correctWhy": "<b>furniture</b> (đồ nội thất) là <b>danh từ không đếm được</b>. Tính từ <b>additional</b> (bổ sung/thêm) có thể đứng trước danh từ không đếm được để tạo thành cụm danh từ chuẩn ngữ pháp: <i>additional furniture</i>.", "wrongs": ["<b>B. many furniture</b>: sai vì <i>many</i> chỉ đi với danh từ đếm được số nhiều (không dùng với <i>furniture</i>).", "<b>C. furnitures</b>: sai vì <i>furniture</i> là danh từ không đếm được, không bao giờ thêm <i>-s</i>.", "<b>D. a furniture</b>: sai vì mạo từ <i>a/an</i> không đứng trước danh từ không đếm được."]}, {"num": 16, "part": "u1", "level": "VD", "type": "mcq", "prompt": "The managers submitted their reports yesterday. _____ were checked and filed this morning.", "options": ["A. Them", "B. They", "C. Their", "D. Themselves"], "answer": "B. They", "correctWhy": "Chỗ trống đứng đầu câu trước động từ <b>were checked and filed</b> nên cần <b>đại từ chủ ngữ</b> số nhiều thay cho <i>their reports</i> (các bản báo cáo) → <b>They</b>.", "wrongs": ["<b>A. Them</b>: đại từ tân ngữ, không thể đứng làm chủ ngữ đầu câu.", "<b>C. Their</b>: tính từ sở hữu, bắt buộc phải có danh từ theo sau.", "<b>D. Themselves</b>: đại từ phản thân, không thể đứng độc lập làm chủ ngữ."]}, {"num": 17, "part": "u1", "level": "VD", "type": "mcq", "prompt": "The team has finished the design. The final _____ must be approved before production can begin.", "options": ["A. proposing", "B. proposal", "C. proposed", "D. propose"], "answer": "B. proposal", "correctWhy": "Sau cụm mạo từ + tính từ <b>The final</b> và trước động từ <b>must be approved</b> cần một <b>danh từ</b> làm chủ ngữ → <b>proposal</b> (bản đề xuất).", "wrongs": ["<b>A. proposing</b> (V-ing): không đi sau <i>The final</i> như một danh từ chỉ tài liệu cần phê duyệt.", "<b>C. proposed</b> (v-ed/adj — được đề xuất): thiếu danh từ chính để làm chủ ngữ.", "<b>D. propose</b> (v — đề xuất): sai từ loại, động từ không thể làm chủ ngữ sau <i>The final</i>."]}, {"num": 18, "part": "u1", "level": "VD", "type": "fill", "prompt": "NOTICE: The company will not reimburse travel costs without original ____________. (receipt; use the plural)", "accepted": ["receipts"], "displayAnswer": "receipts", "correctWhy": "Ngữ cảnh thông báo chung (không có mạo từ <i>a/an</i> trước <i>original</i>) và đề bài yêu cầu rõ <i>use the plural</i> → dạng số nhiều <b>receipts</b> (các hóa đơn/biên lai gốc).", "pitfall": "Lỗi thường gặp: quên thêm <i>-s</i> thành <i>receipt</i> hoặc viết sai chính tả thành <i>reciepts</i>."}, {"num": 19, "part": "u1", "level": "VD", "type": "fill", "prompt": "EMAIL: I have attached my budget. Please send me ____________ by 4 p.m. so I can compare the two. (you)", "accepted": ["yours"], "displayAnswer": "yours", "correctWhy": "Cần <b>đại từ sở hữu</b> đứng độc lập để thay thế cho cụm <i>your budget</i> (ngân sách của bạn) tránh lặp từ → <b>yours</b>.", "pitfall": "Lỗi thường gặp: điền <i>your</i> (thiếu danh từ theo sau), <i>you</i> (sai nghĩa — gửi chính bạn) hoặc thêm dấu nháy sai thành <i>your's</i>."}, {"num": 20, "part": "u1", "level": "VD", "type": "fill", "prompt": "STAFF NOTE: Each visitor must show proof of ____________ before receiving a security pass. (identify)", "accepted": ["identity", "identification"], "displayAnswer": "identity / identification", "correctWhy": "Sau giới từ <b>of</b> trong cụm cố định <i>proof of + N</i> (giấy tờ chứng minh nhân thân) cần danh từ của <i>identify</i> → chấp nhận cả <b>identity</b> và <b>identification</b>.", "pitfall": "Lỗi thường gặp: giữ nguyên động từ <i>identify</i> hoặc điền tính từ <i>identified</i>."}, {"num": 21, "part": "u2", "level": "NB", "type": "mcq", "sub": "RECOGNITION (NHẬN BIẾT) • Questions 21–26", "prompt": "Which word is an adjective?", "options": ["A. carelessness", "B. carefully", "C. care", "D. careful"], "answer": "D. careful", "correctWhy": "<b>careful</b> (cẩn thận) có hậu tố tính từ <b>-ful</b>, là <b>tính từ</b> dùng để miêu tả danh từ.", "wrongs": ["<b>A. carelessness</b> (sự bất cẩn): danh từ (đuôi <i>-ness</i>).", "<b>B. carefully</b> (một cách cẩn thận): trạng từ (đuôi <i>-ly</i>).", "<b>C. care</b> (sự quan tâm / chăm sóc): danh từ hoặc động từ, không phải tính từ."]}, {"num": 22, "part": "u2", "level": "NB", "type": "mcq", "prompt": "Which word is an adjective even though it ends in -ly?", "options": ["A. recently", "B. friendly", "C. quickly", "D. closely"], "answer": "B. friendly", "correctWhy": "<b>friendly</b> (thân thiện) được tạo bởi <b>Danh từ (friend) + -ly</b> nên là <b>tính từ</b> (tương tự <i>lovely, costly, timely, daily</i>), không phải trạng từ.", "wrongs": ["<b>A. recently</b> (gần đây): trạng từ (tính từ <i>recent</i> + <i>-ly</i>).", "<b>C. quickly</b> (nhanh chóng): trạng từ (tính từ <i>quick</i> + <i>-ly</i>).", "<b>D. closely</b> (chặt chẽ/kỹ lưỡng): trạng từ (tính từ <i>close</i> + <i>-ly</i>)."]}, {"num": 23, "part": "u2", "level": "NB", "type": "mcq", "prompt": "Which is the comparative form of “busy”?", "options": ["A. busily", "B. busier", "C. more busyest", "D. busiest"], "answer": "B. busier", "correctWhy": "Tính từ 2 âm tiết tận cùng bằng phụ âm + <b>-y</b> (<i>busy</i>) khi chuyển sang <b>so sánh hơn</b> (comparative) sẽ đổi <i>y → i</i> và thêm <b>-er</b> → <b>busier</b>.", "wrongs": ["<b>A. busily</b> (một cách bận rộn): trạng từ, không phải dạng so sánh.", "<b>C. more busyest</b>: sai ngữ pháp nghiêm trọng (lỗi so sánh kép và không đổi <i>y → i</i>).", "<b>D. busiest</b>: dạng so sánh <i>nhất</i> (superlative), không phải so sánh hơn."]}, {"num": 24, "part": "u2", "level": "NB", "type": "mcq", "prompt": "Which is the superlative form of “good”?", "options": ["A. goodest", "B. better", "C. best", "D. well"], "answer": "C. best", "correctWhy": "<b>good</b> là tính từ bất quy tắc: so sánh hơn là <i>better</i>, <b>so sánh nhất</b> (superlative) là <b>best</b>.", "wrongs": ["<b>A. goodest</b>: không tồn tại trong tiếng Anh chuẩn (không thêm <i>-est</i> vào <i>good</i>).", "<b>B. better</b>: dạng so sánh <i>hơn</i> (comparative), không phải so sánh nhất.", "<b>D. well</b>: dạng trạng từ của <i>good</i> (hoặc tính từ chỉ sức khỏe), không phải dạng so sánh nhất."]}, {"num": 25, "part": "u2", "level": "NB", "type": "fill", "prompt": "Write the adverb formed from “slow”. ____________", "accepted": ["slowly"], "displayAnswer": "slowly", "correctWhy": "Thêm hậu tố <b>-ly</b> trực tiếp vào tính từ <b>slow</b> → trạng từ <b>slowly</b> (một cách chậm rãi).", "pitfall": "Lỗi thường gặp: nhầm với so sánh hơn <i>slower</i> hoặc viết sai chính tả."}, {"num": 26, "part": "u2", "level": "NB", "type": "fill", "prompt": "Write the comparative form of “efficient”. ____________", "accepted": ["more efficient"], "displayAnswer": "more efficient", "correctWhy": "<b>efficient</b> là tính từ dài (3 âm tiết: <i>ef-fi-cient</i>), nên dạng <b>so sánh hơn</b> phải thêm <b>more</b> ở phía trước → <b>more efficient</b>.", "pitfall": "Lỗi thường gặp: thêm đuôi <i>-er</i> thành <i>efficienter</i> (sai) hoặc viết so sánh nhất <i>most efficient</i>."}, {"num": 27, "part": "u2", "level": "TH", "type": "mcq", "sub": "UNDERSTANDING (THÔNG HIỂU) • Questions 27–34", "prompt": "The sales representative gave a _____ presentation.", "options": ["A. persuasively", "B. persuade", "C. persuasive", "D. persuasion"], "answer": "C. persuasive", "correctWhy": "Vị trí giữa mạo từ <b>a</b> và danh từ <b>presentation</b> (bài thuyết trình) cần một <b>tính từ</b> bổ nghĩa cho danh từ → <b>persuasive</b> (đầy tính thuyết phục).", "wrongs": ["<b>A. persuasively</b> (adv — một cách thuyết phục): trạng từ không bổ nghĩa trực tiếp cho danh từ <i>presentation</i>.", "<b>B. persuade</b> (v — thuyết phục): động từ nguyên mẫu không đứng giữa <i>a</i> và danh từ.", "<b>D. persuasion</b> (n — sự thuyết phục): không tạo thành cụm tự nhiên để miêu tả tính chất của <i>presentation</i> ở đây."]}, {"num": 28, "part": "u2", "level": "TH", "type": "mcq", "prompt": "The accountant checked the figures _____.", "options": ["A. carefulness", "B. care", "C. carefully", "D. careful"], "answer": "C. carefully", "correctWhy": "Cần một <b>trạng từ chỉ cách thức</b> bổ nghĩa cho động từ thường <b>checked</b> (đã kiểm tra các con số một cách cẩn thận) → <b>carefully</b>.", "wrongs": ["<b>A. carefulness</b> (n — sự cẩn thận): danh từ không thể đứng cuối câu làm trạng ngữ không có giới từ (phải là <i>with carefulness</i>).", "<b>B. care</b> (n/v — sự cẩn thận): tương tự, thiếu giới từ <i>with</i> (<i>with care</i>).", "<b>D. careful</b> (adj — cẩn thận): tính từ không dùng để bổ nghĩa cho động từ thường <i>checked</i>."]}, {"num": 29, "part": "u2", "level": "TH", "type": "mcq", "prompt": "The meeting room looks _____.", "options": ["A. comfortable", "B. comforted", "C. comfortably", "D. comfort"], "answer": "A. comfortable", "correctWhy": "<b>looks</b> (trông có vẻ) là <b>động từ nối (linking verb)</b>, nên phía sau bắt buộc dùng <b>tính từ</b> làm bổ ngữ cho chủ ngữ <i>The meeting room</i> → <b>comfortable</b> (thoải mái).", "wrongs": ["<b>B. comforted</b> (adj — được an ủi): chỉ cảm xúc của con người, không dùng để miêu tả phòng họp.", "<b>C. comfortably</b> (adv — một cách thoải mái): sai vì sau động từ nối <i>look</i> (nghĩa 'trông có vẻ') phải dùng tính từ, không dùng trạng từ.", "<b>D. comfort</b> (n/v — sự thoải mái): sai từ loại sau <i>looks</i>."]}, {"num": 30, "part": "u2", "level": "TH", "type": "mcq", "prompt": "The new system makes the registration process _____.", "options": ["A. ease", "B. easier", "C. easying", "D. easily"], "answer": "B. easier", "correctWhy": "Cấu trúc <b>make + O + ADJ</b> (làm cho cái gì trở nên như thế nào). Ở đây cần tính từ làm bổ ngữ cho tân ngữ <i>the registration process</i> → <b>easier</b> (dễ dàng hơn).", "wrongs": ["<b>A. ease</b> (n/v — sự dễ dàng / làm dịu): không khớp cấu trúc <i>make + O + adj</i>.", "<b>C. easying</b>: từ không tồn tại trong tiếng Anh.", "<b>D. easily</b> (adv — một cách dễ dàng): trạng từ không làm bổ ngữ cho tân ngữ sau <i>make</i>."]}, {"num": 31, "part": "u2", "level": "TH", "type": "mcq", "prompt": "The employees have been working very _____ to meet the deadline.", "options": ["A. hardly", "B. harden", "C. hardness", "D. hard"], "answer": "D. hard", "correctWhy": "<b>hard</b> vừa là tính từ vừa là <b>trạng từ</b> mang nghĩa <i>chăm chỉ, nỗ lực</i> (<i>work hard</i> = làm việc chăm chỉ để kịp hạn chót).", "wrongs": ["<b>A. hardly</b> (adv — hầu như không): mang nghĩa phủ định hoàn toàn khác với <i>hard</i>, dùng ở đây sẽ sai nghĩa (làm việc hầu như không...).", "<b>B. harden</b> (v — làm cứng lại): sai từ loại.", "<b>C. hardness</b> (n — độ cứng): danh từ, không thể đứng sau <i>working very</i>."]}, {"num": 32, "part": "u2", "level": "TH", "type": "fill", "prompt": "The new printer operates ____________ than the old one. (quietly; comparative)", "accepted": ["more quietly"], "displayAnswer": "more quietly", "correctWhy": "Trạng từ có đuôi <b>-ly</b> (<i>quietly</i>) khi dùng ở dạng <b>so sánh hơn</b> với <i>than</i> bắt buộc thêm <b>more</b> ở trước → <b>more quietly</b> (vận hành êm hơn).", "pitfall": "Lỗi thường gặp: viết <i>quietlier</i> (sai) hoặc quên từ <i>more</i> chỉ viết <i>quietly</i>."}, {"num": 33, "part": "u2", "level": "TH", "type": "fill", "prompt": "The instructions were extremely ____________. (help)", "accepted": ["helpful"], "displayAnswer": "helpful", "correctWhy": "Sau động từ nối <b>were</b> và trạng từ mức độ <b>extremely</b> cần một <b>tính từ</b> mô tả <i>The instructions</i> → <b>helpful</b> (hữu ích).", "pitfall": "Lỗi thường gặp: điền trạng từ <i>helpfully</i> hoặc giữ nguyên <i>help</i>."}, {"num": 34, "part": "u2", "level": "TH", "type": "fill", "prompt": "Please respond to client messages as ____________ as possible. (prompt)", "accepted": ["promptly"], "displayAnswer": "promptly", "correctWhy": "Cấu trúc so sánh bằng <b>as + ADV + as possible</b> bổ nghĩa cho động từ thường <b>respond</b> (phản hồi nhanh chóng nhất có thể) → <b>promptly</b>.", "pitfall": "Lỗi thường gặp: điền tính từ <i>prompt</i> thay vì trạng từ <i>promptly</i>."}, {"num": 35, "part": "u2", "level": "VD", "type": "mcq", "sub": "APPLICATION (VẬN DỤNG) • Questions 35–40", "prompt": "The system was updated this morning, but it is still slow. Staff can _____ complete a task before it freezes again.", "options": ["A. hardly", "B. hard", "C. hardness", "D. harder"], "answer": "A. hardly", "correctWhy": "Ngữ cảnh: hệ thống vẫn chậm và hay bị treo → nhân viên <b>hầu như không thể</b> hoàn thành một tác vụ trước khi máy đứng lại → <b>hardly</b> (trạng từ mang nghĩa phủ định: hầu như không).", "wrongs": ["<b>B. hard</b> (adj/adv — chăm chỉ/vất vả): không đặt trước động từ thường <i>complete</i> và sai nghĩa ngữ cảnh.", "<b>C. hardness</b> (n — độ cứng): sai từ loại giữa trợ động từ <i>can</i> và động từ chính <i>complete</i>.", "<b>D. harder</b> (adj/adv so sánh hơn — khó hơn/chăm hơn): không phù hợp vị trí và không có đối tượng so sánh."]}, {"num": 36, "part": "u2", "level": "VD", "type": "mcq", "prompt": "Three suppliers submitted quotes: $480, $520 and $610. The $480 quote is the _____ of the three.", "options": ["A. lowly", "B. low", "C. lower", "D. lowest"], "answer": "D. lowest", "correctWhy": "So sánh từ <b>3 đối tượng trở lên</b> (<i>of the three</i>) kèm mạo từ <b>the</b> → dùng <b>so sánh nhất</b> của tính từ ngắn <i>low</i> → <b>lowest</b> (thấp nhất).", "wrongs": ["<b>A. lowly</b> (adj — thấp hèn/khiêm tốn về địa vị): sai nghĩa và không phải dạng so sánh nhất.", "<b>B. low</b> (adj — thấp): dạng nguyên gốc, không dùng trong cấu trúc <i>the ___ of the three</i>.", "<b>C. lower</b> (so sánh hơn — thấp hơn): chỉ dùng khi so sánh giữa 2 đối tượng."]}, {"num": 37, "part": "u2", "level": "VD", "type": "mcq", "prompt": "Both couriers deliver a parcel in two days. Company A delivers it _____ Company B.", "options": ["A. as quickly as", "B. quicklier than", "C. more quickly than", "D. most quickly"], "answer": "A. as quickly as", "correctWhy": "Cả hai đơn vị giao hàng đều mất <b>2 ngày bằng nhau</b> (<i>Both couriers deliver a parcel in two days</i>) → phải dùng <b>so sánh bằng</b> với trạng từ bổ nghĩa cho <i>delivers</i> → <b>as quickly as</b>.", "wrongs": ["<b>B. quicklier than</b>: sai cả ngữ pháp (trạng từ đuôi <i>-ly</i> không thêm <i>-er</i>) lẫn nghĩa (hai bên giao nhanh bằng nhau).", "<b>C. more quickly than</b> (nhanh hơn): đúng ngữ pháp nhưng sai logic dữ kiện vì cả hai đều mất 2 ngày.", "<b>D. most quickly</b> (nhanh nhất): sai nghĩa và thiếu mạo từ/ngữ cảnh so sánh 3 đối tượng trở lên."]}, {"num": 38, "part": "u2", "level": "VD", "type": "fill", "prompt": "EMAIL: We apologize for the delay. We will process your refund as ____________ as possible. (quick)", "accepted": ["quickly"], "displayAnswer": "quickly", "correctWhy": "Cấu trúc <b>as + ADV + as possible</b> bổ nghĩa cho động từ <b>process</b> (xử lý hoàn tiền nhanh nhất có thể) → <b>quickly</b>.", "pitfall": "Lỗi thường gặp: điền tính từ <i>quick</i> (không chuẩn văn phong email trang trọng/TOEIC)."}, {"num": 39, "part": "u2", "level": "VD", "type": "fill", "prompt": "REPORT: Of the four branches, North Branch performed the ____________ last quarter. (well)", "accepted": ["best"], "displayAnswer": "best", "correctWhy": "So sánh giữa <b>4 chi nhánh</b> (<i>Of the four branches</i>) kèm <b>the</b> → cần <b>so sánh nhất</b> bất quy tắc của trạng từ <i>well</i> → <b>best</b> (hoạt động tốt nhất).", "pitfall": "Lỗi thường gặp: viết <i>better</i> (so sánh hơn) hoặc <i>wellest / most well</i> (sai quy tắc bất quy tắc)."}, {"num": 40, "part": "u2", "level": "VD", "type": "fill", "prompt": "CUSTOMER NOTE: The instructions were unclear, so please explain the steps more ____________. (clear)", "accepted": ["clearly"], "displayAnswer": "clearly", "correctWhy": "Cần <b>trạng từ</b> đi sau <b>more</b> để tạo so sánh hơn bổ nghĩa cho động từ <b>explain</b> (giải thích các bước rõ ràng hơn) → <b>clearly</b>.", "pitfall": "Lỗi thường gặp: điền tính từ <i>clear</i> hoặc lặp lại <i>more clearly</i> (chữ <i>more</i> đã có sẵn trước chỗ trống!)."}, {"num": 41, "part": "v1", "level": "NB", "type": "mcq", "sub": "RECOGNITION (NHẬN BIẾT) • Questions 41–46", "prompt": "What does “abide by” mean?", "options": ["A. Negotiate", "B. Comply with", "C. Reject", "D. Cancel"], "answer": "B. Comply with", "correctWhy": "<b>abide by</b> = <b>comply with</b> (tuân thủ, chấp hành quy định/điều khoản hợp đồng).", "wrongs": ["<b>A. Negotiate</b> (đàm phán, thương lượng): không đồng nghĩa với <i>abide by</i>.", "<b>C. Reject</b> (từ chối, bác bỏ): trái nghĩa với việc tuân thủ.", "<b>D. Cancel</b> (hủy bỏ): chỉ hành động chấm dứt, không phải tuân theo."]}, {"num": 42, "part": "v1", "level": "NB", "type": "mcq", "prompt": "What is a “provision” in a contract?", "options": ["A. A payment receipt", "B. A business address", "C. A particular clause or condition", "D. A party to a dispute"], "answer": "C. A particular clause or condition", "correctWhy": "Trong ngữ cảnh hợp đồng TOEIC, <b>provision</b> (n) có nghĩa là <b>một điều khoản hoặc điều kiện cụ thể</b> (a particular clause or condition).", "wrongs": ["<b>A. A payment receipt</b> (biên lai thanh toán): là <i>receipt</i>, không phải <i>provision</i>.", "<b>B. A business address</b> (địa chỉ kinh doanh): sai nghĩa hoàn toàn.", "<b>D. A party to a dispute</b> (một bên trong tranh chấp): là <i>party</i>, không phải <i>provision</i>."]}, {"num": 43, "part": "v1", "level": "NB", "type": "mcq", "prompt": "What does “resolve” mean?", "options": ["A. Delay", "B. Sign", "C. Describe", "D. Solve"], "answer": "D. Solve", "correctWhy": "<b>resolve</b> (v) = <b>solve / settle</b> (giải quyết một vấn đề, tranh chấp hoặc mâu thuẫn).", "wrongs": ["<b>A. Delay</b> (trì hoãn): sai nghĩa.", "<b>B. Sign</b> (ký tên): chỉ hành động ký kết, không phải giải quyết.", "<b>C. Describe</b> (miêu tả): sai nghĩa."]}, {"num": 44, "part": "v1", "level": "NB", "type": "mcq", "prompt": "Which word means a person or group involved in an agreement?", "options": ["A. provision", "B. party", "C. assurance", "D. cancellation"], "answer": "B. party", "correctWhy": "<b>party</b> (n) trong tiếng Anh thương mại/hợp đồng nghĩa là <b>một bên (cá nhân hoặc tổ chức) tham gia thỏa thuận/hợp đồng</b>.", "wrongs": ["<b>A. provision</b> (điều khoản): nội dung trong hợp đồng, không phải người/nhóm tham gia.", "<b>C. assurance</b> (sự đảm bảo, lời cam đoan): không chỉ người tham gia.", "<b>D. cancellation</b> (sự hủy bỏ): chỉ hành động hủy, không phải chủ thể."]}, {"num": 45, "part": "v1", "level": "NB", "type": "fill", "prompt": "Complete the word meaning “a mutual arrangement”: a________________.", "accepted": ["agreement"], "displayAnswer": "agreement", "correctWhy": "<b>agreement</b> (n — thỏa thuận, hợp đồng) bắt đầu bằng chữ <i>a</i> và có nghĩa là <i>a mutual arrangement</i> (sự dàn xếp/thỏa thuận giữa các bên).", "pitfall": "Lỗi thường gặp: viết sai chính tả thành <i>agrement</i> (thiếu một chữ <i>e</i>) hoặc điền động từ <i>agree</i>."}, {"num": 46, "part": "v1", "level": "NB", "type": "fill", "prompt": "Complete the word meaning “a guarantee or statement of confidence”: a________________.", "accepted": ["assurance"], "displayAnswer": "assurance", "correctWhy": "<b>assurance</b> (n — sự đảm bảo, lời cam đoan) bắt đầu bằng chữ <i>a</i> và mang nghĩa <i>a guarantee or statement of confidence</i>.", "pitfall": "Lỗi thường gặp: viết nhầm thành động từ <i>assure</i> hoặc thiếu một chữ <i>s</i> (<i>asurance</i>)."}, {"num": 47, "part": "v1", "level": "TH", "type": "mcq", "sub": "UNDERSTANDING (THÔNG HIỂU) • Questions 47–54", "prompt": "All contractors must _____ by the safety rules on site.", "options": ["A. abide", "B. resolve", "C. determine", "D. establish"], "answer": "A. abide", "correctWhy": "Cụm động từ cố định <b>abide by + rules</b> (tuân thủ các quy định). <i>Tất cả nhà thầu phải tuân thủ quy định an toàn tại công trường.</i>", "wrongs": ["<b>B. resolve</b> (giải quyết): là ngoại động từ đi trực tiếp với tân ngữ (<i>resolve a problem</i>), không đi với <i>by</i>.", "<b>C. determine</b> (xác định/quyết định): không đi với <i>by</i> theo nghĩa tuân thủ.", "<b>D. establish</b> (thành lập/thiết lập): không đi với <i>by the rules</i>."]}, {"num": 48, "part": "v1", "level": "TH", "type": "mcq", "prompt": "The client requested _____ details about the delivery date and payment method.", "options": ["A. specific", "B. obligated", "C. cancelled", "D. engaged"], "answer": "A. specific", "correctWhy": "<b>specific details</b> (những chi tiết cụ thể/rõ ràng) là cụm từ (collocation) tự nhiên và khớp nghĩa: <i>Khách hàng yêu cầu thông tin chi tiết cụ thể về ngày giao hàng và phương thức thanh toán.</i>", "wrongs": ["<b>B. obligated</b> (bị ràng buộc/có nghĩa vụ): chỉ dùng cho người/tổ chức (<i>be obligated to do sth</i>), không bổ nghĩa cho <i>details</i>.", "<b>C. cancelled</b> (đã bị hủy): sai nghĩa — khách hàng không yêu cầu 'chi tiết đã bị hủy'.", "<b>D. engaged</b> (đang bận/đã tham gia/đính hôn): sai nghĩa khi đi với <i>details</i>."]}, {"num": 49, "part": "v1", "level": "TH", "type": "mcq", "prompt": "We will _____ whether the supplier can meet the deadline before signing the contract.", "options": ["A. engage", "B. establish", "C. cancel", "D. determine"], "answer": "D. determine", "correctWhy": "<b>determine whether...</b> (xác định / tìm hiểu xem liệu...) khớp hoàn hảo với mệnh đề <i>whether</i> phía sau: <i>Chúng tôi sẽ xác định xem liệu nhà cung cấp có kịp hạn không trước khi ký hợp đồng.</i>", "wrongs": ["<b>A. engage</b> (thuê, tham gia): không đi với mệnh đề <i>whether...</i>.", "<b>B. establish</b> (thành lập/thiết lập): mang nghĩa lập công ty/quy tắc, không tự nhiên bằng <i>determine whether</i> trong ngữ cảnh đánh giá khả năng kịp tiến độ.", "<b>C. cancel</b> (hủy bỏ): không thể đi với <i>whether...</i> và sai nghĩa."]}, {"num": 50, "part": "v1", "level": "TH", "type": "mcq", "prompt": "The firm plans to _____ a new office in Da Nang next year.", "options": ["A. obligate", "B. resolve", "C. establish", "D. abide"], "answer": "C. establish", "correctWhy": "<b>establish a new office</b> = <b>set up a new office</b> (thành lập / mở một văn phòng mới).", "wrongs": ["<b>A. obligate</b> (bắt buộc ai làm gì): cần tân ngữ chỉ người (<i>obligate sb to do sth</i>), không đi với <i>an office</i>.", "<b>B. resolve</b> (giải quyết): đi với vấn đề/tranh chấp, không đi với <i>a new office</i>.", "<b>D. abide</b> (tuân theo): phải có giới từ <i>by</i> và đi với quy định, không đi với <i>a new office</i>."]}, {"num": 51, "part": "v1", "level": "TH", "type": "mcq", "prompt": "The company decided to _____ a lawyer to review the contract.", "options": ["A. resolve", "B. cancel", "C. determine", "D. engage"], "answer": "D. engage", "correctWhy": "Trong tiếng Anh thương mại/pháp lý TOEIC, <b>engage (a lawyer / consultant)</b> mang nghĩa <b>thuê dịch vụ chuyên môn của ai đó</b>.", "wrongs": ["<b>A. resolve</b> (giải quyết): không dùng với tân ngữ chỉ người như <i>a lawyer</i>.", "<b>B. cancel</b> (hủy bỏ): không thể 'hủy một luật sư' để rà soát hợp đồng.", "<b>C. determine</b> (xác định): không mang nghĩa thuê luật sư."]}, {"num": 52, "part": "v1", "level": "TH", "type": "fill", "prompt": "The unexpected ____________ of the conference caused several problems. (cancel)", "accepted": ["cancellation"], "displayAnswer": "cancellation", "correctWhy": "Sau cụm mạo từ + tính từ <b>The unexpected</b> và trước giới từ <b>of</b> cần một <b>danh từ</b> → <b>cancellation</b> (sự hủy bỏ).", "pitfall": "Lỗi thường gặp: quên nhân đôi chữ <i>l</i> trong tiếng Anh-Anh chuẩn của TOEIC key (<i>cancellation</i> có 2 chữ <i>l</i>)."}, {"num": 53, "part": "v1", "level": "TH", "type": "fill", "prompt": "Under the contract, tenants are ____________ to pay rent on the first day of each month. (obligate)", "accepted": ["obligated"], "displayAnswer": "obligated", "correctWhy": "Cấu trúc bị động/tính từ cố định <b>be obligated to + V</b> (có nghĩa vụ pháp lý phải làm gì) → <b>obligated</b>.", "pitfall": "Lỗi thường gặp: điền danh từ <i>obligation</i> (sai cấu trúc sau <i>are</i>) hoặc giữ nguyên <i>obligate</i>."}, {"num": 54, "part": "v1", "level": "TH", "type": "fill", "prompt": "Both ____________ must sign the revised contract. (party)", "accepted": ["parties"], "displayAnswer": "parties", "correctWhy": "Sau lượng từ <b>Both</b> (cả hai) bắt buộc dùng <b>danh từ số nhiều</b>. Đổi <i>-y → -ies</i> → <b>parties</b> (cả hai bên).", "pitfall": "Lỗi thường gặp: để nguyên số ít <i>party</i> hoặc thêm <i>-s</i> sai chính tả thành <i>partys</i>."}, {"num": 55, "part": "v1", "level": "VD", "type": "mcq", "sub": "APPLICATION (VẬN DỤNG) • Questions 55–60", "prompt": "A customer wants to end a service two weeks early. Which part of the contract should the manager check first?", "options": ["A. The parties' mailing addresses", "B. The employee list", "C. The provision on cancellation", "D. The company logo"], "answer": "C. The provision on cancellation", "correctWhy": "Khách hàng muốn <b>chấm dứt dịch vụ sớm 2 tuần</b> → quản lý cần kiểm tra <b>điều khoản về hủy hợp đồng</b> (<b>The provision on cancellation</b>).", "wrongs": ["<b>A. The parties' mailing addresses</b> (địa chỉ gửi thư các bên): không quy định việc hủy dịch vụ sớm.", "<b>B. The employee list</b> (danh sách nhân viên): không liên quan đến điều khoản chấm dứt hợp đồng.", "<b>D. The company logo</b> (logo công ty): không chứa quy định pháp lý."]}, {"num": 56, "part": "v1", "level": "VD", "type": "mcq", "prompt": "The supplier promised delivery on Monday but failed to deliver. The buyer asks what the supplier can do to _____ the dispute.", "options": ["A. consume", "B. resolve", "C. attract", "D. establish"], "answer": "B. resolve", "correctWhy": "Collocation chuẩn TOEIC: <b>resolve a dispute</b> (giải quyết tranh chấp/mâu thuẫn).", "wrongs": ["<b>A. consume</b> (tiêu thụ): dùng cho năng lượng, hàng hóa, không đi với <i>dispute</i>.", "<b>C. attract</b> (thu hút): đi với khách hàng/sự chú ý, không đi với <i>dispute</i>.", "<b>D. establish</b> (thành lập/thiết lập): không ai muốn 'thiết lập' tranh chấp khi đang cần giải quyết."]}, {"num": 57, "part": "v1", "level": "VD", "type": "mcq", "prompt": "A client is worried that a new contract may increase the price. The manager confirms in writing that the cost will stay the same. What has the manager given?", "options": ["A. An assurance", "B. A cancellation", "C. A party", "D. An obligation"], "answer": "A. An assurance", "correctWhy": "Quản lý <b>xác nhận bằng văn bản rằng giá sẽ giữ nguyên</b> để trấn an khách hàng → đó là <b>một sự đảm bảo/lời cam đoan</b> (<b>An assurance</b>).", "wrongs": ["<b>B. A cancellation</b> (sự hủy bỏ): sai hoàn toàn, hợp đồng không bị hủy.", "<b>C. A party</b> (một bên tham gia): sai nghĩa.", "<b>D. An obligation</b> (một nghĩa vụ bắt buộc): trọng tâm câu hỏi là lời cam đoan trấn an nỗi lo của khách hàng, nên <i>assurance</i> là đáp án chính xác."]}, {"num": 58, "part": "v1", "level": "VD", "type": "fill", "prompt": "EMAIL: Both sides accepted the new delivery date. Please prepare a revised ____________ for them to sign. (agree)", "accepted": ["agreement"], "displayAnswer": "agreement", "correctWhy": "Sau cụm <b>a revised</b> (một ... được chỉnh sửa) và trước <b>for them to sign</b> (để họ ký) cần danh từ chỉ văn bản hợp đồng/thỏa thuận → <b>agreement</b>.", "pitfall": "Lỗi thường gặp: giữ nguyên động từ <i>agree</i> hoặc điền tính từ <i>agreeable</i>."}, {"num": 59, "part": "v1", "level": "VD", "type": "fill", "prompt": "MEMO: The contract allows either side to terminate the service with 30 days' notice. This ____________ must be explained to every new client. (provide)", "accepted": ["provision"], "displayAnswer": "provision", "correctWhy": "Sau từ chỉ định số ít <b>This</b> cần một danh từ số ít mang nghĩa <b>điều khoản hợp đồng</b> (từ gốc <i>provide</i>) → <b>provision</b>.", "pitfall": "Lỗi thường gặp: thêm <i>-s</i> thành <i>provisions</i> (sai vì đi với <i>This</i> số ít) hoặc điền <i>provider</i> (nhà cung cấp)."}, {"num": 60, "part": "v1", "level": "VD", "type": "fill", "prompt": "EMAIL: We cannot tell whether the fee applies until we read the final contract. We need to ____________ this before sending the invoice. (d...)", "accepted": ["determine"], "displayAnswer": "determine", "correctWhy": "Sau <b>need to</b> cần động từ nguyên mẫu bắt đầu bằng <b>d</b> mang nghĩa <b>xác định rõ</b> (xem khoản phí có áp dụng hay không) → <b>determine</b>.", "pitfall": "Lỗi thường gặp: chia quá khứ <i>determined</i> sau <i>need to</i> hoặc điền danh từ <i>determination</i>."}, {"num": 61, "part": "v2", "level": "NB", "type": "mcq", "sub": "RECOGNITION (NHẬN BIẾT) • Questions 61–66", "prompt": "What does “attract” mean?", "options": ["A. Compare", "B. Draw interest", "C. Reject", "D. Use up"], "answer": "B. Draw interest", "correctWhy": "<b>attract</b> (v) = <b>draw interest / appeal to</b> (thu hút sự chú ý, lôi cuốn khách hàng).", "wrongs": ["<b>A. Compare</b> (so sánh): sai nghĩa.", "<b>C. Reject</b> (từ chối): trái nghĩa với thu hút.", "<b>D. Use up</b> (dùng hết, tiêu thụ): đây là nghĩa của <i>consume</i>, không phải <i>attract</i>."]}, {"num": 62, "part": "v2", "level": "NB", "type": "mcq", "prompt": "What is a “fad”?", "options": ["A. A sales receipt", "B. A short-lived popular trend", "C. A long-term warranty", "D. A customer complaint"], "answer": "B. A short-lived popular trend", "correctWhy": "<b>fad</b> (n) là <b>một trào lưu nhất thời, nổi lên nhanh rồi sớm thoái trào</b> (a short-lived popular trend).", "wrongs": ["<b>A. A sales receipt</b> (hóa đơn bán hàng): sai nghĩa.", "<b>C. A long-term warranty</b> (bảo hành dài hạn): trái với tính chất ngắn hạn của <i>fad</i>.", "<b>D. A customer complaint</b> (khiếu nại khách hàng): sai nghĩa."]}, {"num": 63, "part": "v2", "level": "NB", "type": "mcq", "prompt": "Which word means rivalry among businesses?", "options": ["A. competition", "B. consumption", "C. inspiration", "D. satisfaction"], "answer": "A. competition", "correctWhy": "<b>competition</b> (n) = <b>sự cạnh tranh</b> (rivalry among businesses — sự ganh đua giữa các doanh nghiệp).", "wrongs": ["<b>B. consumption</b> (sự tiêu thụ): lượng hàng hóa/tài nguyên được sử dụng.", "<b>C. inspiration</b> (nguồn cảm hứng): động lực tạo ý tưởng mới.", "<b>D. satisfaction</b> (sự hài lòng): cảm nhận tích cực của khách hàng."]}, {"num": 64, "part": "v2", "level": "NB", "type": "mcq", "prompt": "Which word means “at the present time”?", "options": ["A. comparatively", "B. persuasively", "C. productively", "D. currently"], "answer": "D. currently", "correctWhy": "<b>currently</b> (adv) = <b>now / at the present time</b> (hiện tại, hiện nay).", "wrongs": ["<b>A. comparatively</b> (tương đối, khi so sánh): sai nghĩa.", "<b>B. persuasively</b> (một cách thuyết phục): sai nghĩa.", "<b>C. productively</b> (một cách năng suất, hiệu quả): sai nghĩa."]}, {"num": 65, "part": "v2", "level": "NB", "type": "fill", "prompt": "Complete the verb meaning “examine similarities and differences”: c________________.", "accepted": ["compare"], "displayAnswer": "compare", "correctWhy": "<b>compare</b> (v — so sánh) bắt đầu bằng <i>c</i> và có định nghĩa là <i>examine similarities and differences</i> (xem xét điểm giống và khác nhau).", "pitfall": "Lỗi thường gặp: điền danh từ <i>comparison</i> hoặc tính từ <i>comparative</i> thay vì động từ."}, {"num": 66, "part": "v2", "level": "NB", "type": "fill", "prompt": "Complete the noun meaning “a person or thing that gives someone new ideas or motivation”: i________________.", "accepted": ["inspiration"], "displayAnswer": "inspiration", "correctWhy": "<b>inspiration</b> (n — nguồn cảm hứng) bắt đầu bằng <i>i</i> và chỉ người/vật đem lại ý tưởng mới hoặc động lực.", "pitfall": "Lỗi thường gặp: điền động từ <i>inspire</i> thay vì danh từ."}, {"num": 67, "part": "v2", "level": "TH", "type": "mcq", "sub": "UNDERSTANDING (THÔNG HIỂU) • Questions 67–74", "prompt": "The new display was designed to _____ customers into the store.", "options": ["A. produce", "B. consume", "C. attract", "D. compare"], "answer": "C. attract", "correctWhy": "<b>attract customers into the store</b> (thu hút khách hàng vào cửa hàng) khớp nghĩa với chủ ngữ <i>The new display</i> (quầy trưng bày mới).", "wrongs": ["<b>A. produce</b> (sản xuất): không thể 'sản xuất khách hàng vào cửa hàng'.", "<b>B. consume</b> (tiêu thụ): sai nghĩa hoàn toàn.", "<b>D. compare</b> (so sánh): không đi với cấu trúc <i>compare customers into the store</i>."]}, {"num": 68, "part": "v2", "level": "TH", "type": "mcq", "prompt": "The reviewer tried to _____ readers that the cheaper brand was reliable.", "options": ["A. consume", "B. convince", "C. inspire", "D. compare"], "answer": "B. convince", "correctWhy": "Cấu trúc <b>convince + sb + that + clause</b> (thuyết phục ai đó tin rằng điều gì đúng): <i>Người đánh giá cố thuyết phục độc giả rằng thương hiệu rẻ hơn vẫn đáng tin cậy.</i>", "wrongs": ["<b>A. consume</b> (tiêu thụ): sai nghĩa và sai cấu trúc.", "<b>C. inspire</b> (truyền cảm hứng): dùng <i>inspire sb to do sth</i>, không dùng <i>inspire sb that...</i>.", "<b>D. compare</b> (so sánh): không đi với cấu trúc <i>compare readers that...</i>."]}, {"num": 69, "part": "v2", "level": "TH", "type": "mcq", "prompt": "Our old machine _____ too much electricity, so we replaced it.", "options": ["A. attracts", "B. compares", "C. consumes", "D. markets"], "answer": "C. consumes", "correctWhy": "<b>consume electricity / energy</b> (tiêu thụ điện năng/năng lượng). Chủ ngữ số ít <i>Our old machine</i> → <b>consumes</b>.", "wrongs": ["<b>A. attracts</b> (thu hút): không dùng cho máy móc tiêu hao điện.", "<b>B. compares</b> (so sánh): vô nghĩa trong câu.", "<b>D. markets</b> (tiếp thị/bán ra thị trường): máy móc không thể 'tiếp thị điện'."]}, {"num": 70, "part": "v2", "level": "TH", "type": "mcq", "prompt": "The product team held a _____ meeting and agreed on three practical steps.", "options": ["A. competition", "B. currently", "C. satisfaction", "D. productive"], "answer": "D. productive", "correctWhy": "Giữa mạo từ <b>a</b> và danh từ <b>meeting</b> cần một <b>tính từ</b> → <b>productive</b> (hiệu quả, đạt kết quả thiết thực — khớp với việc thống nhất được 3 bước thực tế).", "wrongs": ["<b>A. competition</b> (n — sự cạnh tranh): sai từ loại và sai nghĩa.", "<b>B. currently</b> (adv — hiện tại): trạng từ không đứng trước danh từ <i>meeting</i>.", "<b>C. satisfaction</b> (n — sự hài lòng): danh từ, không dùng làm tính từ mô tả cuộc họp."]}, {"num": 71, "part": "v2", "level": "TH", "type": "mcq", "prompt": "The company wants to increase its share of the smartphone _____.", "options": ["A. persuasion", "B. fad", "C. inspiration", "D. market"], "answer": "D. market", "correctWhy": "Cụm từ kinh doanh kinh điển trong TOEIC: <b>share of the market / market share</b> (thị phần). <i>Công ty muốn tăng thị phần của thị trường điện thoại thông minh.</i>", "wrongs": ["<b>A. persuasion</b> (sự thuyết phục): không ghép với <i>share of the smartphone ___</i>.", "<b>B. fad</b> (trào lưu nhất thời): điện thoại thông minh là một thị trường lớn, không phải trào lưu nhất thời.", "<b>C. inspiration</b> (nguồn cảm hứng): sai nghĩa."]}, {"num": 72, "part": "v2", "level": "TH", "type": "fill", "prompt": "We surveyed buyers to measure customer ____________. (satisfy)", "accepted": ["satisfaction"], "displayAnswer": "satisfaction", "correctWhy": "Cụm danh từ cố định <b>customer satisfaction</b> (sự hài lòng của khách hàng) làm tân ngữ cho động từ <i>measure</i> → <b>satisfaction</b>.", "pitfall": "Lỗi thường gặp: điền tính từ <i>satisfied</i> hoặc <i>satisfactory</i> thay vì danh từ."}, {"num": 73, "part": "v2", "level": "TH", "type": "fill", "prompt": "The advertising campaign uses techniques of ____________ to influence buying decisions. (persuade)", "accepted": ["persuasion"], "displayAnswer": "persuasion", "correctWhy": "Sau giới từ <b>of</b> (<i>techniques of + N</i> — các kỹ thuật thuyết phục) cần danh từ của <i>persuade</i> → <b>persuasion</b>.", "pitfall": "Lỗi thường gặp: điền tính từ <i>persuasive</i> hoặc viết sai chính tả thành <i>persuation</i>."}, {"num": 74, "part": "v2", "level": "TH", "type": "fill", "prompt": "Consumers should ____________ prices before choosing a product. (c...)", "accepted": ["compare"], "displayAnswer": "compare", "correctWhy": "Sau động từ khuyết thiếu <b>should</b> cần động từ nguyên mẫu bắt đầu bằng <i>c</i> đi với <b>prices</b> (so sánh giá cả) → <b>compare</b>.", "pitfall": "Lỗi thường gặp: điền <i>compete</i> (cạnh tranh — không đi với <i>prices</i>) hoặc chia sai dạng động từ."}, {"num": 75, "part": "v2", "level": "VD", "type": "mcq", "sub": "APPLICATION (VẬN DỤNG) • Questions 75–80", "prompt": "A trendy bottle becomes popular online for two weeks, but sales collapse the following month. What best describes the trend?", "options": ["A. A fad", "B. A guarantee", "C. A stable market", "D. A productive strategy"], "answer": "A. A fad", "correctWhy": "Nổi tiếng chớp nhoáng trong <b>2 tuần rồi doanh số sụp đổ ngay tháng sau</b> là dấu hiệu điển hình của <b>một trào lưu nhất thời</b> → <b>A fad</b>.", "wrongs": ["<b>B. A guarantee</b> (sự bảo đảm/bảo hành): không liên quan đến xu hướng bán hàng.", "<b>C. A stable market</b> (thị trường ổn định): trái ngược hoàn toàn với việc doanh số sụp đổ sau 1 tháng.", "<b>D. A productive strategy</b> (chiến lược hiệu quả): không hiệu quả vì doanh số sụp đổ nhanh chóng."]}, {"num": 76, "part": "v2", "level": "VD", "type": "mcq", "prompt": "Two brands offer similar laptops. The firm cuts prices because customers are choosing a rival brand. What problem is it facing?", "options": ["A. Competition", "B. Persuasion", "C. Inspiration", "D. Satisfaction"], "answer": "A. Competition", "correctWhy": "Hai thương hiệu bán laptop tương tự và khách hàng chuyển sang <b>thương hiệu đối thủ</b> (<i>rival brand</i>) buộc công ty phải giảm giá → vấn đề là <b>sự cạnh tranh</b> (<b>Competition</b>).", "wrongs": ["<b>B. Persuasion</b> (sự thuyết phục): không mô tả áp lực từ đối thủ cạnh tranh.", "<b>C. Inspiration</b> (nguồn cảm hứng): không liên quan.", "<b>D. Satisfaction</b> (sự hài lòng): không phải tên vấn đề ganh đua giữa các hãng đối thủ."]}, {"num": 77, "part": "v2", "level": "VD", "type": "mcq", "prompt": "A sales team gives evidence that its product lasts longer. It hopes buyers will believe the claim. Which action best describes its goal?", "options": ["A. Consume the buyers", "B. Compare the buyers", "C. Convince the buyers", "D. Cancel the buyers"], "answer": "C. Convince the buyers", "correctWhy": "Đưa ra bằng chứng với hy vọng người mua <b>tin vào tuyên bố đó</b> (<i>believe the claim</i>) chính là hành động <b>thuyết phục người mua</b> → <b>Convince the buyers</b>.", "wrongs": ["<b>A. Consume the buyers</b> (tiêu thụ người mua): vô nghĩa.", "<b>B. Compare the buyers</b> (so sánh người mua): họ muốn khách tin vào sản phẩm, không phải so sánh khách hàng.", "<b>D. Cancel the buyers</b> (hủy người mua): sai nghĩa hoàn toàn."]}, {"num": 78, "part": "v2", "level": "VD", "type": "fill", "prompt": "REPORT: Many customers praised the helpful after-sales service. High customer ____________ is one reason for repeat purchases. (satisfy)", "accepted": ["satisfaction"], "displayAnswer": "satisfaction", "correctWhy": "Cụm danh từ <b>High customer satisfaction</b> (mức độ hài lòng cao của khách hàng) làm chủ ngữ của động từ <i>is</i> → <b>satisfaction</b>.", "pitfall": "Lỗi thường gặp: dùng tính từ <i>satisfied</i> hoặc động từ <i>satisfy</i>."}, {"num": 79, "part": "v2", "level": "VD", "type": "fill", "prompt": "EMAIL: The team completed the campaign plan and agreed on a launch date in one hour. It was a very ____________ session. (produce)", "accepted": ["productive"], "displayAnswer": "productive", "correctWhy": "Sau <b>a very</b> và trước danh từ <b>session</b> (buổi làm việc) cần <b>tính từ</b> mang nghĩa <i>hiệu quả, đạt năng suất cao</i> → <b>productive</b>.", "pitfall": "Lỗi thường gặp: điền danh từ <i>product / production</i> hoặc trạng từ <i>productively</i>."}, {"num": 80, "part": "v2", "level": "VD", "type": "fill", "prompt": "REPORT: We need a way to sell our new product to younger consumers. We plan to ____________ it through short online videos. (m...)", "accepted": ["market"], "displayAnswer": "market", "correctWhy": "Sau <b>plan to</b> cần động từ nguyên mẫu bắt đầu bằng <i>m</i> mang nghĩa <b>tiếp thị, quảng bá để bán sản phẩm</b> → <b>market</b> (động từ).", "pitfall": "Lỗi thường gặp: viết <i>marketing</i> (sai vì sau <i>plan to</i> phải dùng V nguyên mẫu, không dùng V-ing)."}, {"num": 81, "part": "v3", "level": "NB", "type": "mcq", "sub": "RECOGNITION (NHẬN BIẾT) • Questions 81–86", "prompt": "What does “expiration” mean?", "options": ["A. A refund", "B. A repair", "C. A purchase", "D. The end of validity"], "answer": "D. The end of validity", "correctWhy": "<b>expiration</b> (n) = <b>sự hết hạn / kết thúc thời hạn hiệu lực</b> (The end of validity).", "wrongs": ["<b>A. A refund</b> (khoản hoàn tiền): sai nghĩa.", "<b>B. A repair</b> (việc sửa chữa): sai nghĩa.", "<b>C. A purchase</b> (việc mua hàng): sai nghĩa."]}, {"num": 82, "part": "v3", "level": "NB", "type": "mcq", "prompt": "What does “cover” mean in a warranty?", "options": ["A. Compare", "B. Sell", "C. Display", "D. Provide protection against or pay for"], "answer": "D. Provide protection against or pay for", "correctWhy": "Trong ngữ cảnh bảo hành/bảo hiểm, <b>cover</b> (v) mang nghĩa <b>bảo vệ / chi trả chi phí cho các hư hỏng hoặc sự cố được quy định</b> (Provide protection against or pay for).", "wrongs": ["<b>A. Compare</b> (so sánh): sai nghĩa.", "<b>B. Sell</b> (bán): sai nghĩa.", "<b>C. Display</b> (trưng bày): sai nghĩa."]}, {"num": 83, "part": "v3", "level": "NB", "type": "mcq", "prompt": "What is a “consequence”?", "options": ["A. A guarantee", "B. A result", "C. A feature", "D. A plan"], "answer": "B. A result", "correctWhy": "<b>consequence</b> (n) = <b>a result / an effect</b> (hậu quả, kết quả của một hành động hay sự việc).", "wrongs": ["<b>A. A guarantee</b> (sự bảo đảm): là <i>warranty/assurance</i>, không phải <i>consequence</i>.", "<b>C. A feature</b> (đặc điểm): là <i>characteristic</i>.", "<b>D. A plan</b> (kế hoạch): sai nghĩa."]}, {"num": 84, "part": "v3", "level": "NB", "type": "mcq", "prompt": "Which word means a distinguishing feature of something?", "options": ["A. characteristic", "B. promise", "C. variety", "D. reputation"], "answer": "A. characteristic", "correctWhy": "<b>characteristic</b> (n) = <b>đặc điểm, nét đặc trưng</b> (a distinguishing feature or quality of something).", "wrongs": ["<b>B. promise</b> (lời hứa): cam kết làm điều gì đó.", "<b>C. variety</b> (sự đa dạng): nhiều loại khác nhau.", "<b>D. reputation</b> (danh tiếng, uy tín): đánh giá chung của công chúng."]}, {"num": 85, "part": "v3", "level": "NB", "type": "fill", "prompt": "Complete the verb meaning “think about carefully”: c________________.", "accepted": ["consider"], "displayAnswer": "consider", "correctWhy": "<b>consider</b> (v — cân nhắc, xem xét kỹ lưỡng) bắt đầu bằng <i>c</i> và có nghĩa là <i>think about carefully</i>.", "pitfall": "Lỗi thường gặp: điền danh từ <i>consideration</i> hoặc tính từ <i>considerable</i>."}, {"num": 86, "part": "v3", "level": "NB", "type": "fill", "prompt": "Complete the noun meaning “people's general opinion of a person or company”: r________________.", "accepted": ["reputation"], "displayAnswer": "reputation", "correctWhy": "<b>reputation</b> (n — danh tiếng, uy tín) bắt đầu bằng <i>r</i> và mang nghĩa <i>people's general opinion of a person or company</i>.", "pitfall": "Lỗi thường gặp: viết sai chính tả thành <i>reputasion</i> hoặc nhầm với <i>review</i>."}, {"num": 87, "part": "v3", "level": "TH", "type": "mcq", "sub": "UNDERSTANDING (THÔNG HIỂU) • Questions 87–94", "prompt": "The warranty does not _____ damage caused by water.", "options": ["A. require", "B. cover", "C. imply", "D. consider"], "answer": "B. cover", "correctWhy": "<b>cover damage</b> (bảo hành / chi trả cho hư hỏng): <i>Chính sách bảo hành không bao gồm hư hỏng do nước gây ra.</i>", "wrongs": ["<b>A. require</b> (yêu cầu): không thể nói 'bảo hành không yêu cầu hư hỏng'.", "<b>C. imply</b> (ngụ ý): sai nghĩa trong câu quy định phạm vi bảo hành.", "<b>D. consider</b> (cân nhắc): không dùng để diễn đạt phạm vi chi trả bảo hành."]}, {"num": 88, "part": "v3", "level": "TH", "type": "mcq", "prompt": "Before buying the printer, you should _____ the cost of replacement parts.", "options": ["A. consider", "B. expire", "C. protect", "D. promise"], "answer": "A. consider", "correctWhy": "<b>consider the cost</b> (cân nhắc chi phí): <i>Trước khi mua máy in, bạn nên cân nhắc chi phí linh kiện thay thế.</i>", "wrongs": ["<b>B. expire</b> (hết hạn): nội động từ, không có tân ngữ <i>the cost</i> phía sau.", "<b>C. protect</b> (bảo vệ): vô nghĩa khi nói 'bảo vệ chi phí linh kiện'.", "<b>D. promise</b> (hứa): sai nghĩa hoàn toàn."]}, {"num": 89, "part": "v3", "level": "TH", "type": "mcq", "prompt": "The store _____ all customers to show proof of purchase before requesting a refund.", "options": ["A. protects", "B. implies", "C. requires", "D. promises"], "answer": "C. requires", "correctWhy": "Cấu trúc <b>require + sb + to V</b> (yêu cầu bắt buộc ai phải làm gì): <i>Cửa hàng yêu cầu mọi khách hàng xuất trình hóa đơn mua hàng trước khi yêu cầu hoàn tiền.</i>", "wrongs": ["<b>A. protects</b> (bảo vệ): dùng cấu trúc <i>protect sb from sth</i>, không dùng <i>protect sb to V</i>.", "<b>B. implies</b> (ngụ ý): không dùng cấu trúc <i>imply sb to V</i>.", "<b>D. promises</b> (hứa): sai nghĩa — cửa hàng không 'hứa khách hàng xuất trình hóa đơn'."]}, {"num": 90, "part": "v3", "level": "TH", "type": "mcq", "prompt": "Our products are tested _____ to ensure consistent quality.", "options": ["A. frequent", "B. frequency", "C. frequently", "D. variety"], "answer": "C. frequently", "correctWhy": "Cần một <b>trạng từ chỉ tần suất</b> bổ nghĩa cho động từ bị động <b>are tested</b> (được kiểm tra thường xuyên) → <b>frequently</b>.", "wrongs": ["<b>A. frequent</b> (adj — thường xuyên): tính từ không bổ nghĩa cho động từ <i>tested</i>.", "<b>B. frequency</b> (n — tần suất): danh từ không thể đứng độc lập sau <i>are tested</i>.", "<b>D. variety</b> (n — sự đa dạng): sai cả từ loại lẫn nghĩa."]}, {"num": 91, "part": "v3", "level": "TH", "type": "mcq", "prompt": "The store offers a _____ of protection plans at different prices.", "options": ["A. reputation", "B. consequence", "C. characteristic", "D. variety"], "answer": "D. variety", "correctWhy": "Cụm từ cố định <b>a variety of + danh từ số nhiều</b> (đa dạng / nhiều loại): <i>Cửa hàng cung cấp đa dạng các gói bảo vệ ở nhiều mức giá khác nhau.</i>", "wrongs": ["<b>A. reputation</b> (danh tiếng): không đi trong cụm <i>a ___ of protection plans</i>.", "<b>B. consequence</b> (hậu quả): sai nghĩa hoàn toàn.", "<b>C. characteristic</b> (đặc điểm): chỉ một tính chất, không mang nghĩa 'nhiều loại gói'."]}, {"num": 92, "part": "v3", "level": "TH", "type": "fill", "prompt": "Please check the ____________ date before sending the warranty claim. (expire)", "accepted": ["expiration", "expiry"], "displayAnswer": "expiration / expiry", "correctWhy": "Cụm danh từ ghép <b>expiration date / expiry date</b> (ngày hết hạn) → chấp nhận cả <b>expiration</b> (Anh-Mỹ) và <b>expiry</b> (Anh-Anh).", "pitfall": "Lỗi thường gặp: điền động từ <i>expire</i> hoặc tính từ <i>expired</i> (<i>expired date</i> không chuẩn bằng <i>expiration/expiry date</i>)."}, {"num": 93, "part": "v3", "level": "TH", "type": "fill", "prompt": "Strong packaging helps ____________ the product from damage during shipping. (p...)", "accepted": ["protect"], "displayAnswer": "protect", "correctWhy": "Cấu trúc <b>help + V (nguyên mẫu)</b> kết hợp với <b>protect sth from damage</b> (bảo vệ sản phẩm khỏi hư hỏng) → <b>protect</b>.", "pitfall": "Lỗi thường gặp: chia <i>protects</i> sau <i>helps</i> hoặc điền danh từ <i>protection</i>."}, {"num": 94, "part": "v3", "level": "TH", "type": "fill", "prompt": "The retailer made a ____________ to replace the faulty device within a week. (p...)", "accepted": ["promise"], "displayAnswer": "promise", "correctWhy": "Collocation cố định <b>make a promise to do sth</b> (đưa ra lời hứa làm gì) → danh từ <b>promise</b>.", "pitfall": "Lỗi thường gặp: chia quá khứ <i>promised</i> sau <i>made a</i>."}, {"num": 95, "part": "v3", "level": "VD", "type": "mcq", "sub": "APPLICATION (VẬN DỤNG) • Questions 95–100", "prompt": "The warranty covers manufacturing defects but excludes accidental damage. A customer drops a phone and asks for a free repair. What is the likely response under these terms?", "options": ["A. The warranty automatically extends.", "B. The repair is not covered.", "C. The warranty covers the repair.", "D. The customer receives a new warranty."], "answer": "B. The repair is not covered.", "correctWhy": "Điều khoản ghi rõ <b>excludes accidental damage</b> (loại trừ hư hỏng do tai nạn/rơi vỡ). Khách làm rơi điện thoại thuộc hư hỏng do tai nạn → <b>việc sửa chữa không nằm trong diện bảo hành</b> (<b>The repair is not covered.</b>).", "wrongs": ["<b>A. The warranty automatically extends.</b> (bảo hành tự động gia hạn): không có thông tin nào đề cập việc gia hạn.", "<b>C. The warranty covers the repair.</b> (bảo hành chi trả sửa chữa): trái ngược trực tiếp với <i>excludes accidental damage</i>.", "<b>D. The customer receives a new warranty.</b> (khách nhận bảo hành mới): hoàn toàn không đúng với điều khoản."]}, {"num": 96, "part": "v3", "level": "VD", "type": "mcq", "prompt": "A salesperson says, “Our warranty includes all electrical failures.” It does not explicitly mention damage caused by water. What can a customer reasonably conclude?", "options": ["A. Electrical failures are covered, but water damage coverage is unclear.", "B. The warranty has expired.", "C. The customer needs no receipt.", "D. Water damage is definitely covered."], "answer": "A. Electrical failures are covered, but water damage coverage is unclear.", "correctWhy": "Nhân viên chỉ xác nhận <b>lỗi điện được bảo hành</b> và <b>không nêu rõ hư hỏng do nước</b> → không được suy diễn quá phạm vi điều khoản đã nêu → kết luận hợp lý nhất là <b>A</b>.", "wrongs": ["<b>B. The warranty has expired.</b> (bảo hành đã hết hạn): không hề có thông tin về thời hạn.", "<b>C. The customer needs no receipt.</b> (khách không cần biên lai): không được đề cập.", "<b>D. Water damage is definitely covered.</b> (hư hỏng do nước chắc chắn được bảo hành): suy diễn sai vì đề nói rõ không đề cập trực tiếp."]}, {"num": 97, "part": "v3", "level": "VD", "type": "mcq", "prompt": "A business is known for replacing faulty items quickly. It has many positive reviews. Which asset is it protecting?", "options": ["A. Its expiration date", "B. Its consequences", "C. Its reputation", "D. Its variety of receipts"], "answer": "C. Its reputation", "correctWhy": "Doanh nghiệp nổi tiếng đổi hàng lỗi nhanh và có nhiều đánh giá tích cực → tài sản vô hình đang được bảo vệ là <b>uy tín / danh tiếng</b> (<b>Its reputation</b>).", "wrongs": ["<b>A. Its expiration date</b> (ngày hết hạn): không phải tài sản doanh nghiệp bảo vệ qua đánh giá tích cực.", "<b>B. Its consequences</b> (hậu quả): không phải tài sản.", "<b>D. Its variety of receipts</b> (sự đa dạng biên lai): vô nghĩa."]}, {"num": 98, "part": "v3", "level": "VD", "type": "fill", "prompt": "NOTICE: Customers must provide a receipt before the store can repair a product for free. The store ____________ proof of purchase for every claim. (r...)", "accepted": ["requires"], "displayAnswer": "requires", "correctWhy": "Diễn đạt điều kiện bắt buộc ở thì hiện tại đơn với chủ ngữ số ít <b>The store</b> → <b>requires</b> (yêu cầu hóa đơn mua hàng cho mọi yêu cầu bảo hành).", "pitfall": "Lỗi thường gặp: quên chia ngôi thứ 3 số ít <i>-s</i> (viết <i>require</i> sẽ sai ngữ pháp)."}, {"num": 99, "part": "v3", "level": "VD", "type": "fill", "prompt": "EMAIL: The device was used incorrectly, which made the warranty invalid. This is a direct ____________ of ignoring the instructions. (c...)", "accepted": ["consequence"], "displayAnswer": "consequence", "correctWhy": "Sau <b>a direct</b> và trước <b>of</b> cần danh từ số ít bắt đầu bằng <i>c</i> mang nghĩa <b>hậu quả trực tiếp</b> (của việc phớt lờ hướng dẫn) → <b>consequence</b>.", "pitfall": "Lỗi thường gặp: thêm <i>-s</i> thành <i>consequences</i> (sai vì đi với mạo từ <i>a</i>)."}, {"num": 100, "part": "v3", "level": "VD", "type": "fill", "prompt": "REPORT: Several customers believed that free repairs lasted forever, although the leaflet did not state this directly. Its wording may have ____________ that repairs were always free. (imply)", "accepted": ["implied"], "displayAnswer": "implied", "correctWhy": "Cấu trúc suy đoán quá khứ <b>may have + V3/ed</b> (có lẽ đã ngụ ý rằng). Đổi <i>-y → -ied</i> của động từ <i>imply</i> → <b>implied</b>.", "pitfall": "Lỗi thường gặp: giữ nguyên <i>imply</i> sau <i>may have</i> hoặc viết sai chính tả thành <i>implyed</i>."}];
+
+/* =========================================================
+   3. STATE & MULTI-ACCOUNT STORAGE (try/catch safe)
+   ========================================================= */
+const STORAGE_PREFIX = 'toeic700_week9_v1_';
+const ACCOUNTS_KEY = STORAGE_PREFIX + 'accounts';
+const ACTIVE_USER_KEY = STORAGE_PREFIX + 'active_user';
+const DEFAULT_TIME_SEC = 60 * 60; // 60 minutes
+
+const State = {
+  partId: 'u1',
+  answers: {},  // { [num]: { val, isCorrect } }
+  flags: {},    // { [num]: true }
+  submitted: false,
+  timerSec: DEFAULT_TIME_SEC,
+  timerRunning: false,
+  soundEnabled: true,
+  fontScale: 'md',
+  currentUser: null,
+  statusFilter: 'all', // 'all' | 'unanswered' | 'flagged' | 'wrong'
+  levelFilter: 'ALL',  // 'ALL' | 'NB' | 'TH' | 'VD'
+  showTips: false,
+  paletteAll: false
+};
+
+let timerHandle = null;
+
+function getAccountsList() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+}
+function saveAccountsList(list) {
+  try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function userStorageKey(userObj) {
+  return STORAGE_PREFIX + 'state_' + (userObj ? userObj.id : 'guest');
+}
+
+function saveState() {
+  try {
+    const data = {
+      partId: State.partId,
+      answers: State.answers,
+      flags: State.flags,
+      submitted: State.submitted,
+      timerSec: State.timerSec,
+      soundEnabled: State.soundEnabled,
+      fontScale: State.fontScale
+    };
+    localStorage.setItem(userStorageKey(State.currentUser), JSON.stringify(data));
+    if (State.currentUser) {
+      const list = getAccountsList();
+      const idx = list.findIndex(u => u.id === State.currentUser.id);
+      const answered = Object.keys(State.answers).length;
+      const correct = State.submitted ? Object.values(State.answers).filter(x => x.isCorrect).length : 0;
+      if (idx >= 0) {
+        list[idx].answered = answered;
+        list[idx].correct = correct;
+        saveAccountsList(list);
+      }
+    }
+  } catch (e) {}
+}
+
+function loadStateForUser(userObj) {
+  State.currentUser = userObj || null;
+  State.partId = 'u1';
+  State.answers = {};
+  State.flags = {};
+  State.submitted = false;
+  State.timerSec = DEFAULT_TIME_SEC;
+  State.timerRunning = false;
+  clearInterval(timerHandle);
+  try {
+    const raw = localStorage.getItem(userStorageKey(State.currentUser));
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.partId && PARTS.some(p => p.id === d.partId)) State.partId = d.partId;
+      if (d.answers) State.answers = d.answers;
+      if (d.flags) State.flags = d.flags;
+      State.submitted = !!d.submitted;
+      if (typeof d.timerSec === 'number') State.timerSec = d.timerSec;
+      if (typeof d.soundEnabled === 'boolean') State.soundEnabled = d.soundEnabled;
+      if (d.fontScale) State.fontScale = d.fontScale;
+    }
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const activeId = localStorage.getItem(ACTIVE_USER_KEY);
+    if (activeId) {
+      const found = getAccountsList().find(u => u.id === activeId);
+      if (found) { loadStateForUser(found); return; }
+    }
+  } catch (e) {}
+  loadStateForUser(null);
+}
+
+/* =========================================================
+   4. HELPERS: GRADING, SCORING, TOAST & MODAL
+   ========================================================= */
+function normalizeText(str) {
+  return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function isFeedbackVisible() {
+  return !!State.submitted;
+}
+
+function computeAnalytics() {
+  const totalAnswered = Object.keys(State.answers).length;
+  const totalCorrect = Object.values(State.answers).filter(x => x.isCorrect).length;
+  const readingQs = QUESTIONS.filter(q => q.part === 'u1' || q.part === 'u2');
+  const vocabQs = QUESTIONS.filter(q => q.part === 'v1' || q.part === 'v2' || q.part === 'v3');
+  const readingCorrect = readingQs.filter(q => State.answers[q.num]?.isCorrect).length;
+  const vocabCorrect = vocabQs.filter(q => State.answers[q.num]?.isCorrect).length;
+
+  const byPart = {};
+  PARTS.forEach(p => {
+    const qs = QUESTIONS.filter(q => q.part === p.id);
+    byPart[p.id] = {
+      done: qs.filter(q => State.answers[q.num]).length,
+      correct: qs.filter(q => State.answers[q.num]?.isCorrect).length,
+      total: qs.length
+    };
+  });
+
+  const byLevel = { NB: { c: 0, t: 30 }, TH: { c: 0, t: 40 }, VD: { c: 0, t: 30 } };
+  QUESTIONS.forEach(q => {
+    if (State.answers[q.num]?.isCorrect) byLevel[q.level].c++;
+  });
+
+  let bandLabel = 'Cần học lại phần yếu (< 65)';
+  let bandClass = 'bg-rose-100 text-rose-800 border-rose-200';
+  if (totalCorrect >= 80) {
+    bandLabel = 'Thành thạo tốt • Strong Mastery (80–100)';
+    bandClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+  } else if (totalCorrect >= 65) {
+    bandLabel = 'Cần ôn tập trọng tâm • Targeted Review (65–79)';
+    bandClass = 'bg-amber-100 text-amber-800 border-amber-200';
+  }
+
+  return { totalAnswered, totalCorrect, readingCorrect, vocabCorrect, byPart, byLevel, bandLabel, bandClass };
+}
+
+function showToast(msg, kind = 'info') {
+  const area = document.getElementById('toastArea');
+  const el = document.createElement('div');
+  const styles = {
+    ok: 'bg-emerald-600 text-white',
+    err: 'bg-rose-600 text-white',
+    info: 'bg-[#0B2545] text-white'
+  };
+  el.className = `${styles[kind] || styles.info} px-3.5 py-2 rounded-xl shadow-lg text-xs font-bold max-w-xs pointer-events-auto transition opacity-0 translate-y-1`;
+  el.textContent = msg;
+  area.appendChild(el);
+  requestAnimationFrame(() => { el.classList.remove('opacity-0', 'translate-y-1'); });
+  setTimeout(() => {
+    el.classList.add('opacity-0');
+    setTimeout(() => el.remove(), 220);
+  }, 2800);
+}
+
+function openModal(title, desc, onConfirm) {
+  const m = document.getElementById('confirmModal');
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalDesc').textContent = desc;
+  const okBtn = document.getElementById('modalOk');
+  const clone = okBtn.cloneNode(true);
+  okBtn.parentNode.replaceChild(clone, okBtn);
+  clone.addEventListener('click', () => {
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+    if (onConfirm) onConfirm();
+  });
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+/* =========================================================
+   5. USER INTERACTIONS (MCQ, GAP-FILL, FLAGS, NAVIGATION)
+   ========================================================= */
+function ensureTimerStarted() {
+  if (!State.submitted && !State.timerRunning && State.timerSec > 0) {
+    startTimer();
+  }
+}
+
+function chooseMCQ(qNum, optIndex) {
+  if (State.submitted) {
+    showToast('🔒 Bài đã nộp và khóa đáp án. Muốn làm lại hãy bấm Reset!', 'info');
+    return;
+  }
+  const q = QUESTIONS.find(x => x.num === qNum);
+  if (!q) return;
+  ensureTimerStarted();
+  const chosen = q.options[optIndex];
+  const isCorrect = chosen === q.answer;
+  State.answers[qNum] = { val: chosen, isCorrect };
+  SoundFX.click();
+  saveState();
+  renderAll();
+}
+
+function updateFillDraft(qNum, rawVal) {
+  if (State.submitted) return;
+  const q = QUESTIONS.find(x => x.num === qNum);
+  if (!q) return;
+  if (String(rawVal || '').trim()) ensureTimerStarted();
+  const trimmed = String(rawVal || '').trim();
+  if (!trimmed) {
+    delete State.answers[qNum];
+  } else {
+    const norm = normalizeText(trimmed);
+    const isCorrect = q.accepted.some(a => normalizeText(a) === norm);
+    State.answers[qNum] = { val: trimmed, isCorrect };
+  }
+  saveState();
+  renderChrome();
+  renderLeftPane();
+}
+
+function saveFill(qNum) {
+  if (State.submitted) return;
+  const inp = document.getElementById('inp_' + qNum);
+  if (!inp) return;
+  updateFillDraft(qNum, inp.value);
+  SoundFX.click();
+  renderRightPane();
+  if (inp.value.trim()) {
+    showToast(`Đã lưu đáp án câu ${qNum}.`, 'info');
+  }
+}
+
+function finalizeExamSubmit() {
+  State.submitted = true;
+  clearInterval(timerHandle);
+  State.timerRunning = false;
+  saveState();
+  SoundFX.fanfare();
+  renderAll();
+  openScoreReportModal();
+}
+
+function toggleFlag(qNum) {
+  if (State.flags[qNum]) delete State.flags[qNum];
+  else State.flags[qNum] = true;
+  SoundFX.click();
+  saveState();
+  renderAll();
+}
+
+function switchPart(partId) {
+  State.partId = partId;
+  State.statusFilter = 'all';
+  State.levelFilter = 'ALL';
+  SoundFX.click();
+  saveState();
+  renderAll();
+  const pr = document.getElementById('paneRight');
+  if (pr) pr.scrollTop = 0;
+  const pl = document.getElementById('paneLeft');
+  if (pl) pl.scrollTop = 0;
+}
+
+function setStatusFilter(f) {
+  State.statusFilter = f;
+  SoundFX.click();
+  renderLeftPane();
+  renderRightPane();
+}
+
+function setLevelFilter(lv) {
+  State.levelFilter = lv;
+  SoundFX.click();
+  renderLeftPane();
+  renderRightPane();
+}
+
+function toggleTips() {
+  State.showTips = !State.showTips;
+  SoundFX.click();
+  renderLeftPane();
+}
+
+function jumpToQuestion(qNum) {
+  const q = QUESTIONS.find(x => x.num === qNum);
+  if (!q) return;
+  const needSwitch = State.partId !== q.part || State.statusFilter !== 'all' || State.levelFilter !== 'ALL';
+  if (needSwitch) {
+    State.partId = q.part;
+    State.statusFilter = 'all';
+    State.levelFilter = 'ALL';
+    saveState();
+    renderAll();
+  }
+  setTimeout(() => {
+    const card = document.getElementById('qcard_' + qNum);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('q-highlight');
+      setTimeout(() => card.classList.remove('q-highlight'), 1200);
+    }
+  }, 40);
+}
+
+function buildScoreReportText() {
+  const a = computeAnalytics();
+  const userName = State.currentUser ? State.currentUser.name : 'Học viên (Guest)';
+  const nowStr = new Date().toLocaleString('vi-VN');
+  const lines = [
+    '=== BẢNG ĐIỂM TOEIC 700+ • WEEK 9 READING & VOCABULARY TEST ===',
+    `Học viên: ${userName}`,
+    `Thời điểm xuất: ${nowStr}`,
+    `Tiến độ: ${a.totalAnswered}/100 câu | Điểm tổng: ${a.totalCorrect}/100 (${a.totalCorrect}%)`,
+    `Đánh giá: ${a.bandLabel}`,
+    '',
+    '--- PHÂN TÍCH THEO PHẦN ---',
+    `• Reading (Tổng): ${a.readingCorrect}/40`,
+    `  - Unit 1 (Nouns & Pronouns): ${a.byPart.u1.correct}/20`,
+    `  - Unit 2 (Adjectives & Adverbs): ${a.byPart.u2.correct}/20`,
+    `• Vocabulary (Tổng): ${a.vocabCorrect}/60`,
+    `  - Lesson 1 (Contracts): ${a.byPart.v1.correct}/20`,
+    `  - Lesson 2 (Marketing): ${a.byPart.v2.correct}/20`,
+    `  - Lesson 3 (Warranties): ${a.byPart.v3.correct}/20`,
+    '',
+    '--- PHÂN TÍCH THEO MỨC ĐỘ NHẬN THỨC ---',
+    `• Nhận biết (NB): ${a.byLevel.NB.c}/30`,
+    `• Thông hiểu (TH): ${a.byLevel.TH.c}/40`,
+    `• Vận dụng (VD): ${a.byLevel.VD.c}/30`
+  ];
+  return lines.join('\n');
+}
+
+function openScoreReportModal() {
+  const a = computeAnalytics();
+  const userName = State.currentUser ? State.currentUser.name : 'Học viên (Guest)';
+  const wrongCount = a.totalAnswered - a.totalCorrect;
+  const remaining = 100 - a.totalAnswered;
+  const accuracy = a.totalAnswered > 0 ? Math.round((a.totalCorrect / a.totalAnswered) * 100) : 0;
+
+  const partRows = PARTS.map(pt => {
+    const st = a.byPart[pt.id];
+    const pct = Math.round((st.correct / st.total) * 100);
+    return `
+      <tr class="border-b border-slate-100 last:border-b-0">
+        <td class="py-2 pr-2 font-bold text-slate-800">${pt.short}</td>
+        <td class="py-2 px-2 text-center text-slate-600">${st.done}/20</td>
+        <td class="py-2 px-2 text-center font-extrabold ${st.correct >= 16 ? 'text-emerald-700' : 'text-[#0B2545]'}">${st.correct}/20</td>
+        <td class="py-2 pl-2 text-right font-bold text-slate-500">${pct}%</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('scoreReportBody').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-br from-[#F0FDFA] to-white border border-teal-200">
+      <div>
+        <div class="text-xs font-bold text-slate-500">Học viên: <span class="text-[#0B2545] font-extrabold">${userName}</span></div>
+        <div class="text-3xl font-black text-[#0B2545] mt-1">${a.totalCorrect} <span class="text-base font-bold text-slate-400">/ 100 điểm</span></div>
+        <div class="text-xs text-slate-600 mt-1">
+          Đã làm: <b>${a.totalAnswered}/100</b> • Đúng: <b class="text-emerald-700">${a.totalCorrect}</b> • Sai: <b class="text-rose-600">${wrongCount}</b>${remaining > 0 ? ` • Chưa làm: <b>${remaining}</b>` : ''} (Chính xác: <b>${accuracy}%</b>)
+        </div>
+      </div>
+      <div class="px-3 py-2 rounded-xl border text-xs font-extrabold ${a.bandClass}">
+        ${a.bandLabel}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+      <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+        <div class="text-slate-600 font-semibold">Reading</div>
+        <div class="font-black text-lg text-[#0B2545]">${a.readingCorrect}/40</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200">
+        <div class="text-slate-600 font-semibold">Vocabulary</div>
+        <div class="font-black text-lg text-[#0F766E]">${a.vocabCorrect}/60</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
+        <div class="text-sky-900 font-semibold">Nhận biết</div>
+        <div class="font-black text-lg text-sky-700">${a.byLevel.NB.c}/30</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
+        <div class="text-indigo-900 font-semibold">Thông hiểu</div>
+        <div class="font-black text-lg text-indigo-700">${a.byLevel.TH.c}/40</div>
+      </div>
+      <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 col-span-2 sm:col-span-1">
+        <div class="text-amber-900 font-semibold">Vận dụng</div>
+        <div class="font-black text-lg text-amber-700">${a.byLevel.VD.c}/30</div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-50 px-4 py-2 text-xs font-extrabold text-slate-700 uppercase tracking-wide border-b border-slate-200">
+        Chi tiết điểm từng phần (5 Subscores)
+      </div>
+      <div class="px-4 py-1">
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-[11px] text-slate-500 border-b border-slate-200">
+              <th class="py-2 text-left">Phần thi</th>
+              <th class="py-2 text-center">Đã làm</th>
+              <th class="py-2 text-center">Điểm</th>
+              <th class="py-2 text-right">Tỉ lệ</th>
+            </tr>
+          </thead>
+          <tbody>${partRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+      <b>Mốc đánh giá khóa học:</b> 80–100 = Thành thạo tốt (Strong mastery) • 65–79 = Cần ôn tập trọng tâm (Targeted review) • Dưới 65 = Cần học lại phần yếu (Reteach weak items).
+    </div>
+  `;
+
+  const m = document.getElementById('scoreReportModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeScoreReportModal() {
+  const m = document.getElementById('scoreReportModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+/* =========================================================
+   6. LEFT PANE RENDERER (BLUEPRINT, NAVIGATOR, ANALYTICS, TIPS)
+   ========================================================= */
+function renderLeftPane() {
+  const left = document.getElementById('paneLeft');
+  const part = PARTS.find(x => x.id === State.partId);
+  const qs = QUESTIONS.filter(q => q.part === State.partId);
+  const a = computeAnalytics();
+  const showScore = State.submitted;
+  const isReading = part.group === 'Reading';
+
+  const unitDots = qs.map(q => {
+    const rec = State.answers[q.num];
+    const fb = isFeedbackVisible(q.num);
+    let cls = 'q-dot w-full';
+    if (fb && rec) cls += rec.isCorrect ? ' correct' : ' wrong';
+    else if (fb && !rec) cls += ' wrong';
+    else if (rec) cls += ' answered';
+    if (State.flags[q.num]) cls += ' flagged';
+    return `<button type="button" onclick="jumpToQuestion(${q.num})" class="${cls}" title="Câu ${q.num} (${q.level} • ${q.type.toUpperCase()})">${q.num}</button>`;
+  }).join('');
+
+  const flaggedInUnit = qs.filter(q => State.flags[q.num]).length;
+  const unansweredInUnit = qs.filter(q => !State.answers[q.num]).length;
+  const wrongInUnit = qs.filter(q => isFeedbackVisible(q.num) && !State.answers[q.num]?.isCorrect).length;
+
+  const filterBtn = (key, label, count) => {
+    const act = State.statusFilter === key;
+    return `<button type="button" onclick="setStatusFilter('${key}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${act ? 'bg-[#0B2545] text-white border-[#0B2545]' : 'bg-white text-slate-700 border-slate-200 hover:border-[#0F766E]'}">${label} <span class="${act ? 'text-teal-300' : 'text-slate-400'}">(${count})</span></button>`;
+  };
+
+  const levelBtn = (lv, label) => {
+    const act = State.levelFilter === lv;
+    return `<button type="button" onclick="setLevelFilter('${lv}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${act ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#0F766E]'}">${label}</button>`;
+  };
+
+  const tipsVisible = State.showTips;
+
+  const analyticsHTML = showScore ? `
+    <div class="p-4 rounded-2xl bg-gradient-to-br from-[#F0FDFA] to-white border border-teal-200 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="font-extrabold text-xs uppercase tracking-wider text-[#0F766E]">📊 Thống kê chuẩn Blueprint</div>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#0B2545] text-white">${a.totalCorrect}/100 điểm</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="text-slate-500 font-semibold text-[11px]">Reading (U1–U2)</div>
+          <div class="font-black text-base text-[#0B2545]">${a.readingCorrect} <span class="text-xs font-bold text-slate-400">/ 40</span></div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="text-slate-500 font-semibold text-[11px]">Vocabulary (L1–L3)</div>
+          <div class="font-black text-base text-[#0F766E]">${a.vocabCorrect} <span class="text-xs font-bold text-slate-400">/ 60</span></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+        <div class="p-1.5 rounded-lg bg-sky-50 border border-sky-200">
+          <div class="font-bold text-sky-900">Nhận biết</div>
+          <div class="font-black text-sky-700">${a.byLevel.NB.c}/30</div>
+        </div>
+        <div class="p-1.5 rounded-lg bg-indigo-50 border border-indigo-200">
+          <div class="font-bold text-indigo-900">Thông hiểu</div>
+          <div class="font-black text-indigo-700">${a.byLevel.TH.c}/40</div>
+        </div>
+        <div class="p-1.5 rounded-lg bg-amber-50 border border-amber-200">
+          <div class="font-bold text-amber-900">Vận dụng</div>
+          <div class="font-black text-amber-700">${a.byLevel.VD.c}/30</div>
+        </div>
+      </div>
+      <div class="px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold text-center ${a.bandClass}">
+        ${a.bandLabel}
+      </div>
+    </div>
+  ` : `
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-slate-600">
+      <div class="font-extrabold text-[#0B2545]">📋 Hướng dẫn làm bài TOEIC Week 9</div>
+      <div class="space-y-1 leading-relaxed">
+        <div>• Chọn/điền đáp án cho tất cả <b>100 câu</b> (có thể đổi đáp án trước khi nộp).</div>
+        <div>• Ấn nút <b>NỘP BÀI</b> ở góc trên phải để hệ thống chấm điểm <b>/100</b>, hiện đúng/sai và mở khóa giải thích chi tiết từng đáp án.</div>
+        <div>• Điền từ không phân biệt hoa/thường; chấp nhận biến thể chuẩn (<i>identity/identification</i>, <i>expiration/expiry</i>).</div>
+      </div>
+    </div>
+  `;
+
+  left.innerHTML = `
+    <div class="space-y-4">
+      <!-- Unit Badge & Title -->
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${isReading ? 'bg-blue-50 text-[#0B2545] border-blue-200' : 'bg-teal-50 text-[#0F766E] border-teal-200'}">
+          <span>${isReading ? '📘 READING GRAMMAR' : '📗 TOEIC VOCABULARY'}</span>
+          <span>•</span>
+          <span>Câu ${part.range[0]}–${part.range[1]}</span>
+        </div>
+        <h2 class="font-black text-lg text-[#0B2545] leading-snug">${part.short}</h2>
+        <div class="text-xs text-slate-500 font-medium">${part.source}</div>
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+          <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">NB: 6 câu</span>
+          <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200">TH: 8 câu</span>
+          <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">VD: 6 câu</span>
+          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">12 MCQ • 8 Gap</span>
+        </div>
+      </div>
+
+      <!-- 20-Question Unit Grid -->
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-extrabold text-slate-800">Bảng câu hỏi phần này</span>
+          <span class="font-bold text-[#0F766E]">${a.byPart[part.id].done}/20 đã làm</span>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5">${unitDots}</div>
+      </div>
+
+      <!-- Smart Filters -->
+      <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-2.5">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Lọc nhanh câu hỏi bên phải</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${filterBtn('all', 'Tất cả', qs.length)}
+          ${filterBtn('unanswered', 'Chưa làm', unansweredInUnit)}
+          ${filterBtn('flagged', '🚩 Cờ', flaggedInUnit)}
+          ${showScore ? filterBtn('wrong', '✗ Sai', wrongInUnit) : ''}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+          <span class="text-[11px] font-bold text-slate-500 mr-0.5">Mức độ:</span>
+          ${levelBtn('ALL', 'Tất cả')}
+          ${levelBtn('NB', 'Nhận biết')}
+          ${levelBtn('TH', 'Thông hiểu')}
+          ${levelBtn('VD', 'Vận dụng')}
+        </div>
+      </div>
+
+      <!-- Analytics / Scoring Rules -->
+      ${analyticsHTML}
+
+      <!-- Strategy Cheat Sheet (Toggleable) -->
+      <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-extrabold text-xs text-amber-950">💡 Ghi chú chiến thuật ${part.tabLabel}</div>
+          <button type="button" onclick="toggleTips()" class="px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100">
+            ${State.showTips ? 'Ẩn gợi ý' : 'Mở gợi ý'}
+          </button>
+        </div>
+        ${tipsVisible ? `
+          <ul class="space-y-2 text-xs text-slate-700 leading-relaxed">
+            ${part.tips.map(t => `<li class="pl-2.5 border-l-2 border-amber-400">${t}</li>`).join('')}
+          </ul>
+        ` : `
+          <p class="text-xs text-amber-900/80 leading-relaxed">
+            Gợi ý ngữ pháp &amp; từ vựng đang ẩn để bạn tự làm bài. Bấm <b>Mở gợi ý</b> nếu cần ôn nhanh lý thuyết phần này.
+          </p>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   7. RIGHT PANE RENDERER (QUESTIONS & DETAILED EXPLANATIONS)
+   ========================================================= */
+function levelBadgeHTML(lv) {
+  if (lv === 'NB') return '<span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-extrabold">NB • Nhận biết</span>';
+  if (lv === 'TH') return '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">TH • Thông hiểu</span>';
+  return '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold">VD • Vận dụng</span>';
+}
+
+function renderRightPane() {
+  const right = document.getElementById('paneRight');
+  const partMeta = PARTS.find(x => x.id === State.partId);
+  let qs = QUESTIONS.filter(q => q.part === State.partId);
+
+  if (State.levelFilter !== 'ALL') {
+    qs = qs.filter(q => q.level === State.levelFilter);
+  }
+  if (State.statusFilter === 'unanswered') {
+    qs = qs.filter(q => !State.answers[q.num]);
+  } else if (State.statusFilter === 'flagged') {
+    qs = qs.filter(q => !!State.flags[q.num]);
+  } else if (State.statusFilter === 'wrong') {
+    qs = qs.filter(q => isFeedbackVisible(q.num) && !State.answers[q.num]?.isCorrect);
+  }
+
+  const cardsHTML = qs.length ? qs.map(q => {
+    const rec = State.answers[q.num];
+    const fb = isFeedbackVisible(q.num);
+    const flagged = !!State.flags[q.num];
+
+    const subHeader = (q.sub && State.statusFilter === 'all' && State.levelFilter === 'ALL')
+      ? `<div class="pt-2"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B2545] text-white text-[11px] font-extrabold tracking-wide">${q.sub}</span></div>`
+      : '';
+
+    let statusBadge = '';
+    if (fb) {
+      if (rec && rec.isCorrect) {
+        statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">✓ Đúng (+1đ)</span>';
+      } else {
+        statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">✗ Chưa đúng</span>';
+      }
+    } else if (rec) {
+      statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold">Đã lưu</span>';
+    }
+
+    let controlHTML = '';
+    if (q.type === 'mcq') {
+      const letters = ['A', 'B', 'C', 'D'];
+      controlHTML = `<div class="grid grid-cols-1 gap-2 mt-3">
+        ${q.options.map((opt, idx) => {
+          const textBody = opt.replace(/^[A-D]\.\s*/, '');
+          let cls = 'opt-card';
+          if (fb) {
+            if (opt === q.answer) cls += ' correct';
+            else if (rec && rec.val === opt && !rec.isCorrect) cls += ' wrong';
+          } else if (rec && rec.val === opt) {
+            cls += ' selected';
+          }
+          const lockedAttr = fb ? 'disabled' : '';
+          const lockCls = fb ? 'cursor-default' : 'cursor-pointer';
+          return `
+            <button type="button" ${lockedAttr} onclick="chooseMCQ(${q.num}, ${idx})" class="${cls} ${lockCls} w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="bubble-letter">${letters[idx]}</span>
+                <span class="leading-snug">${textBody}</span>
+              </div>
+              ${fb && opt === q.answer ? '<span class="font-extrabold text-xs text-emerald-700 shrink-0">✓ Đáp án đúng</span>' : ''}
+              ${fb && rec && rec.val === opt && !rec.isCorrect ? '<span class="font-extrabold text-xs text-rose-700 shrink-0">✗ Bạn chọn</span>' : ''}
+            </button>
+          `;
+        }).join('')}
+      </div>`;
+    } else {
+      const val = rec ? rec.val.replace(/"/g, '&quot;') : '';
+      const border = fb
+        ? (rec?.isCorrect ? 'border-emerald-500 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40')
+        : (rec ? 'border-[#0F766E] bg-teal-50/30' : 'border-slate-300 bg-white');
+      controlHTML = `
+        <div class="mt-3 flex flex-col sm:flex-row gap-2">
+          <input id="inp_${q.num}" type="text" value="${val}" ${fb ? 'disabled' : ''} autocomplete="off" spellcheck="false"
+            placeholder="${fb && !rec ? '(Bỏ trống)' : 'Nhập từ cần điền (tự động lưu)...'}"
+            oninput="updateFillDraft(${q.num}, this.value)"
+            onkeydown="if(event.key==='Enter'){saveFill(${q.num})}"
+            class="flex-1 px-3.5 py-2 rounded-xl border-2 ${border} text-sm font-semibold focus:outline-none focus:border-[#0F766E] ${fb ? 'opacity-90 cursor-not-allowed' : ''}" />
+          <div class="flex gap-1.5 items-center">
+            ${fb ? `
+              <span class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-extrabold">🔒 Đã nộp</span>
+            ` : `
+              <button type="button" onclick="saveFill(${q.num})" class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-extrabold">
+                Lưu
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    let explainHTML = '';
+    if (fb) {
+      if (q.type === 'mcq') {
+        explainHTML = `
+          <div class="mt-3.5 rounded-xl border ${rec?.isCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/50'} overflow-hidden text-xs sm:text-sm">
+            <div class="px-3.5 py-2.5 bg-emerald-50 border-b border-emerald-200/80 text-emerald-950 leading-relaxed">
+              <div class="font-extrabold text-emerald-800 mb-1">✅ Đáp án đúng: ${q.answer}</div>
+              <div>${q.correctWhy}</div>
+            </div>
+            <div class="px-3.5 py-2.5 bg-white/85 space-y-1.5 text-slate-700 leading-relaxed">
+              <div class="font-extrabold text-rose-700 text-xs uppercase tracking-wide">❌ Phân tích từng đáp án sai</div>
+              ${q.wrongs.map(w => `<div class="pl-2.5 border-l-2 border-rose-300">${w}</div>`).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        explainHTML = `
+          <div class="mt-3.5 rounded-xl border ${rec?.isCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/50'} overflow-hidden text-xs sm:text-sm">
+            <div class="px-3.5 py-2.5 bg-emerald-50 border-b border-emerald-200/80 text-emerald-950 leading-relaxed space-y-1">
+              <div class="font-extrabold text-emerald-900">🔑 Đáp án chuẩn: <span class="px-2 py-0.5 rounded bg-white border border-emerald-300 text-[#0B2545]">${q.displayAnswer}</span></div>
+              <div>${q.correctWhy}</div>
+            </div>
+            <div class="px-3.5 py-2.5 bg-white/85 text-slate-700 leading-relaxed">
+              <span class="font-extrabold text-amber-800">⚠️ Lưu ý tránh sai:</span> ${q.pitfall}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    return `
+      ${subHeader}
+      <div id="qcard_${q.num}" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs transition">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-lg bg-[#0B2545] text-white font-extrabold text-xs">Câu ${q.num}</span>
+            ${levelBadgeHTML(q.level)}
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">${q.type === 'mcq' ? 'Trắc nghiệm' : 'Điền từ'}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${statusBadge}
+            <button type="button" onclick="toggleFlag(${q.num})" class="px-2 py-0.5 rounded-lg text-xs font-bold border transition ${flagged ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-amber-700'}" title="Đánh dấu xem lại (Flag)">
+              🚩 ${flagged ? 'Đã gắn cờ' : ''}
+            </button>
+          </div>
+        </div>
+        <div class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed">${q.prompt}</div>
+        ${controlHTML}
+        ${explainHTML}
+      </div>
+    `;
+  }).join('') : `
+    <div class="p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-2">
+      <div class="text-2xl">✨</div>
+      <div class="font-extrabold text-slate-800">Không có câu hỏi nào khớp bộ lọc hiện tại</div>
+      <button type="button" onclick="setStatusFilter('all'); setLevelFilter('ALL');" class="px-4 py-1.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold">Hiện lại tất cả 20 câu</button>
+    </div>
+  `;
+
+  const doneInPart = QUESTIONS.filter(q => q.part === State.partId && State.answers[q.num]).length;
+  right.innerHTML = `
+    <div class="space-y-4 pb-10 max-w-4xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+        <h3 class="font-extrabold text-sm sm:text-base text-[#0B2545]">${partMeta.title}</h3>
+        <span class="text-xs font-bold text-slate-500">${doneInPart}/20 câu đã làm</span>
+      </div>
+      ${cardsHTML}
+    </div>
+  `;
+}
+
+/* =========================================================
+   8. HEADER, PART TABS, SCORE BANNER & PALETTE
+   ========================================================= */
+function renderChrome() {
+  const accLbl = document.getElementById('accountLabel');
+  if (accLbl) accLbl.textContent = State.currentUser ? State.currentUser.name : 'Đăng nhập';
+
+  document.getElementById('soundIcon').textContent = State.soundEnabled ? '🔔' : '🔕';
+  document.getElementById('soundText').textContent = State.soundEnabled ? 'Ting Ting' : 'Tắt âm';
+
+  const sc = document.getElementById('splitContainer');
+  sc.classList.remove('font-scale-sm', 'font-scale-md', 'font-scale-lg');
+  sc.classList.add('font-scale-' + State.fontScale);
+
+  const m = String(Math.floor(State.timerSec / 60)).padStart(2, '0');
+  const s = String(State.timerSec % 60).padStart(2, '0');
+  document.getElementById('timerText').textContent = `${m}:${s}`;
+  document.getElementById('timerToggleBtn').textContent = State.timerRunning ? '⏸' : '▶';
+  const tb = document.getElementById('timerBox');
+  if (State.timerSec <= 300) tb.classList.add('text-rose-700', 'bg-rose-100');
+  else tb.classList.remove('text-rose-700', 'bg-rose-100');
+
+  const a = computeAnalytics();
+  const lp = document.getElementById('liveProgressText');
+  if (lp) lp.textContent = State.submitted ? `${a.totalCorrect}/100 điểm` : `Đã làm ${a.totalAnswered}/100`;
+  const sBtn = document.getElementById('submitBtn');
+  if (sBtn) sBtn.textContent = State.submitted ? '📊 BẢNG ĐIỂM' : 'NỘP BÀI';
+  const showScore = State.submitted;
+
+  document.getElementById('partTabs').innerHTML = PARTS.map(pt => {
+    const active = State.partId === pt.id;
+    const pStat = a.byPart[pt.id];
+    return `
+      <button type="button" onclick="switchPart('${pt.id}')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition border ${active ? 'bg-[#0B2545] text-white border-[#0B2545] shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-teal-50 hover:border-teal-300'}">
+        ${pt.short} <span class="${active ? 'text-teal-300' : 'text-slate-400'}">(${pStat.done}/20)</span>
+      </button>
+    `;
+  }).join('');
+
+  document.getElementById('headerStats').innerHTML = `
+    <span>Đã làm: <b class="text-[#0B2545]">${a.totalAnswered}/100</b></span>
+    ${showScore ? `<span>Đúng: <b class="text-emerald-700">${a.totalCorrect}/100</b></span>` : ''}
+  `;
+
+  const banner = document.getElementById('scoreBanner');
+  if (State.submitted) {
+    banner.classList.remove('hidden');
+    const breakdown = PARTS.map(pt => {
+      const ok = a.byPart[pt.id].correct;
+      return `<button type="button" onclick="switchPart('${pt.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:border-[#0F766E]">${pt.tabLabel}: <span class="${ok >= 16 ? 'text-emerald-700' : 'text-[#0B2545]'}">${ok}/20</span></button>`;
+    }).join('');
+    banner.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="openScoreReportModal()" class="px-3.5 py-1.5 rounded-xl bg-[#0B2545] hover:bg-[#133B6E] text-white font-black text-base transition">🏆 ${a.totalCorrect} / 100 điểm • Xem bảng điểm</button>
+          <div class="text-xs sm:text-sm font-bold text-slate-800">
+            Reading <b>${a.readingCorrect}/40</b> • Vocab <b>${a.vocabCorrect}/60</b> •
+            <span class="px-2 py-0.5 rounded-md border text-xs ${a.bandClass}">${a.bandLabel}</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">${breakdown}</div>
+      </div>
+    `;
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  const scopeBtn = document.getElementById('paletteScopeBtn');
+  scopeBtn.textContent = State.paletteAll ? 'Tất cả (1–100)' : 'Phần này (20)';
+
+  const paletteQs = State.paletteAll ? QUESTIONS : QUESTIONS.filter(q => q.part === State.partId);
+  document.getElementById('questionPalette').innerHTML = paletteQs.map(q => {
+    const rec = State.answers[q.num];
+    const fb = isFeedbackVisible(q.num);
+    let cls = 'q-dot';
+    if (fb && rec) cls += rec.isCorrect ? ' correct' : ' wrong';
+    else if (fb && !rec) cls += ' wrong';
+    else if (rec) cls += ' answered';
+    if (State.flags[q.num]) cls += ' flagged';
+    return `<button type="button" onclick="jumpToQuestion(${q.num})" class="${cls}" title="Câu ${q.num}">${q.num}</button>`;
+  }).join('');
+
+  const idx = PARTS.findIndex(x => x.id === State.partId);
+  document.getElementById('prevPartBtn').disabled = idx <= 0;
+  document.getElementById('nextPartBtn').disabled = idx >= PARTS.length - 1;
+  document.getElementById('prevPartBtn').classList.toggle('opacity-40', idx <= 0);
+  document.getElementById('nextPartBtn').classList.toggle('opacity-40', idx >= PARTS.length - 1);
+}
+
+function renderAll() {
+  renderChrome();
+  renderLeftPane();
+  renderRightPane();
+}
+
+/* =========================================================
+   9. TIMER, SPLIT RESIZER & GLOBAL CONTROLS
+   ========================================================= */
+function startTimer() {
+  if (State.submitted) return;
+  clearInterval(timerHandle);
+  State.timerRunning = true;
+  timerHandle = setInterval(() => {
+    if (State.timerSec > 0) {
+      State.timerSec--;
+      const m = String(Math.floor(State.timerSec / 60)).padStart(2, '0');
+      const s = String(State.timerSec % 60).padStart(2, '0');
+      const t = document.getElementById('timerText');
+      if (t) t.textContent = `${m}:${s}`;
+      const tb = document.getElementById('timerBox');
+      if (tb && State.timerSec <= 300) tb.classList.add('text-rose-700', 'bg-rose-100');
+      if (State.timerSec % 10 === 0) saveState();
+    } else {
+      clearInterval(timerHandle);
+      State.timerRunning = false;
+      showToast('⏰ Hết 60 phút! Hệ thống tự động nộp bài và chấm điểm.', 'info');
+      finalizeExamSubmit();
+    }
+  }, 1000);
+}
+
+document.getElementById('timerToggleBtn').addEventListener('click', () => {
+  if (State.submitted) {
+    showToast('Bài thi đã nộp. Bấm Reset để làm lại với đồng hồ 60 phút.', 'info');
+    return;
+  }
+  if (State.timerRunning) {
+    clearInterval(timerHandle);
+    State.timerRunning = false;
+  } else {
+    startTimer();
+  }
+  SoundFX.click();
+  saveState();
+  renderChrome();
+});
+
+function promptResetAll() {
+  openModal(
+    'Reset và làm lại từ đầu?',
+    'Tất cả đáp án đã chọn, điểm số, cờ đánh dấu xem lại và đồng hồ 60 phút sẽ được đặt lại về ban đầu.',
+    () => {
+      State.answers = {};
+      State.flags = {};
+      State.submitted = false;
+      State.timerSec = DEFAULT_TIME_SEC;
+      State.timerRunning = false;
+      clearInterval(timerHandle);
+      State.statusFilter = 'all';
+      State.levelFilter = 'ALL';
+      saveState();
+      closeScoreReportModal();
+      SoundFX.click();
+      renderAll();
+      showToast('↺ Đã Reset toàn bộ bài thi và đồng hồ 60 phút!', 'info');
+    }
+  );
+}
+
+document.getElementById('soundBtn').addEventListener('click', () => {
+  State.soundEnabled = !State.soundEnabled;
+  if (State.soundEnabled) SoundFX.correct();
+  saveState();
+  renderChrome();
+});
+
+document.getElementById('fontDownBtn').addEventListener('click', () => {
+  State.fontScale = State.fontScale === 'lg' ? 'md' : 'sm';
+  SoundFX.click();
+  saveState();
+  renderChrome();
+});
+
+document.getElementById('fontUpBtn').addEventListener('click', () => {
+  State.fontScale = State.fontScale === 'sm' ? 'md' : 'lg';
+  SoundFX.click();
+  saveState();
+  renderChrome();
+});
+
+document.getElementById('paletteScopeBtn').addEventListener('click', () => {
+  State.paletteAll = !State.paletteAll;
+  SoundFX.click();
+  renderChrome();
+});
+
+document.getElementById('submitBtn').addEventListener('click', () => {
+  SoundFX.click();
+  if (State.submitted) {
+    openScoreReportModal();
+    return;
+  }
+  const answeredCount = Object.keys(State.answers).length;
+  const remaining = QUESTIONS.length - answeredCount;
+  const warnText = remaining > 0
+    ? `Bạn đã làm ${answeredCount}/100 câu (còn ${remaining} câu chưa trả lời). Sau khi nộp bài, đáp án sẽ bị khóa, hệ thống chấm điểm /100 và mở giải thích chi tiết toàn bộ 100 câu.`
+    : `Bạn đã hoàn thành đủ 100/100 câu! Bấm Xác nhận để nộp bài, chấm điểm và xem giải thích chi tiết từng đáp án đúng/sai.`;
+  openModal('Nộp bài TOEIC Week 9 Test?', warnText, finalizeExamSubmit);
+});
+
+document.getElementById('resetBtn').addEventListener('click', promptResetAll);
+document.getElementById('closeScoreModal').addEventListener('click', closeScoreReportModal);
+document.getElementById('closeScoreFooterBtn').addEventListener('click', closeScoreReportModal);
+document.getElementById('modalResetBtn').addEventListener('click', () => {
+  closeScoreReportModal();
+  promptResetAll();
+});
+document.getElementById('copyScoreBtn').addEventListener('click', () => {
+  const txt = buildScoreReportText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      SoundFX.correct();
+      showToast('📋 Đã sao chép bảng điểm!', 'ok');
+    }).catch(() => fallbackCopyText(txt));
+  } else {
+    fallbackCopyText(txt);
+  }
+});
+
+function fallbackCopyText(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    SoundFX.correct();
+    showToast('📋 Đã sao chép bảng điểm!', 'ok');
+  } catch (e) {
+    showToast('Không thể sao chép tự động.', 'err');
+  }
+  ta.remove();
+}
+
+document.getElementById('modalCancel').addEventListener('click', () => {
+  const m = document.getElementById('confirmModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+});
+
+document.getElementById('prevPartBtn').addEventListener('click', () => {
+  const idx = PARTS.findIndex(x => x.id === State.partId);
+  if (idx > 0) switchPart(PARTS[idx - 1].id);
+});
+
+document.getElementById('nextPartBtn').addEventListener('click', () => {
+  const idx = PARTS.findIndex(x => x.id === State.partId);
+  if (idx < PARTS.length - 1) switchPart(PARTS[idx + 1].id);
+});
+
+(() => {
+  const resizer = document.getElementById('resizer');
+  const left = document.getElementById('paneLeft');
+  const container = document.getElementById('splitContainer');
+  let dragging = false;
+  resizer.addEventListener('mousedown', () => { dragging = true; resizer.classList.add('dragging'); document.body.style.userSelect = 'none'; });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const rect = container.getBoundingClientRect();
+    const pct = ((e.clientX - rect.left) / rect.width) * 100;
+    if (pct >= 24 && pct <= 56) left.style.width = pct + '%';
+  });
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove('dragging');
+    document.body.style.userSelect = '';
+  });
+})();
+
+/* =========================================================
+   10. ACCOUNT LOGIN, SWITCH & JSON BACKUP/RESTORE
+   ========================================================= */
+function renderAccountModal() {
+  const curBox = document.getElementById('currentUserBox');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const totalAns = Object.keys(State.answers).length;
+  const totalRight = Object.values(State.answers).filter(x => x.isCorrect).length;
+
+  if (State.currentUser) {
+    curBox.innerHTML = `
+      <div>
+        <div class="font-extrabold text-[#0B2545]">Đang đăng nhập: ${State.currentUser.name}</div>
+        <div class="text-slate-600">Tiến độ tự động lưu: <b>${totalAns}/100 câu</b>${State.submitted ? ` (${totalRight} đúng)` : ''}</div>
+      </div>
+      <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">Online</span>
+    `;
+    logoutBtn.classList.remove('hidden');
+  } else {
+    curBox.innerHTML = `
+      <div>
+        <div class="font-extrabold text-slate-700">Chế độ Khách (Guest)</div>
+        <div class="text-slate-500">Đăng nhập tên để lưu tiến độ riêng và chuyển đổi nhanh giữa nhiều học viên.</div>
+      </div>
+    `;
+    logoutBtn.classList.add('hidden');
+  }
+
+  const list = getAccountsList();
+  const sec = document.getElementById('savedUsersSection');
+  const ul = document.getElementById('savedUsersList');
+  if (list.length) {
+    sec.classList.remove('hidden');
+    ul.innerHTML = list.map(u => {
+      const isMe = State.currentUser && State.currentUser.id === u.id;
+      return `
+        <div class="flex items-center justify-between p-2 rounded-xl border ${isMe ? 'bg-teal-50 border-teal-300' : 'bg-slate-50 border-slate-200'} text-xs">
+          <div>
+            <div class="font-extrabold text-slate-800">${u.name} ${u.pin ? '🔒' : ''}</div>
+            <div class="text-[11px] text-slate-500">Đã làm: ${u.answered || 0}/100 • Đúng: ${u.correct || 0}</div>
+          </div>
+          ${isMe
+            ? '<span class="text-[11px] font-extrabold text-teal-700">Đang chọn</span>'
+            : `<button type="button" onclick="quickSelectAccount('${u.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0F766E] font-bold text-[#0B2545]">Chuyển</button>`
+          }
+        </div>
+      `;
+    }).join('');
+  } else {
+    sec.classList.add('hidden');
+  }
+}
+
+function quickSelectAccount(userId) {
+  const target = getAccountsList().find(u => u.id === userId);
+  if (!target) return;
+  if (target.pin) {
+    document.getElementById('loginNameInput').value = target.name;
+    document.getElementById('loginPinInput').value = '';
+    document.getElementById('loginPinInput').focus();
+    showToast('🔒 Nhập mã PIN của ' + target.name + ' rồi bấm Đăng nhập!', 'info');
+    return;
+  }
+  try { localStorage.setItem(ACTIVE_USER_KEY, target.id); } catch (e) {}
+  loadStateForUser(target);
+  SoundFX.correct();
+  renderAll();
+  closeAccountModal();
+  showToast('👤 Đã chuyển sang tài khoản: ' + target.name, 'ok');
+}
+
+function openAccountModal() {
+  renderAccountModal();
+  const m = document.getElementById('accountModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+function closeAccountModal() {
+  const m = document.getElementById('accountModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+document.getElementById('accountBtn').addEventListener('click', () => { SoundFX.click(); openAccountModal(); });
+document.getElementById('closeAccountModal').addEventListener('click', closeAccountModal);
+
+document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+  const name = document.getElementById('loginNameInput').value.trim();
+  const pin = document.getElementById('loginPinInput').value.trim();
+  if (!name) { showToast('Vui lòng nhập Họ tên hoặc Mã học viên!', 'err'); return; }
+  const id = name.toLowerCase().replace(/[^a-z0-9À-ỹ]+/gi, '_');
+  const list = getAccountsList();
+  const existing = list.find(u => u.id === id);
+  if (existing) {
+    if (existing.pin && existing.pin !== pin) {
+      SoundFX.wrong();
+      showToast('❌ Sai mã PIN cho tài khoản "' + existing.name + '"!', 'err');
+      return;
+    }
+    try { localStorage.setItem(ACTIVE_USER_KEY, existing.id); } catch (e) {}
+    loadStateForUser(existing);
+    SoundFX.correct();
+    showToast('👋 Chào mừng quay lại, ' + existing.name + '!', 'ok');
+  } else {
+    const newUser = {
+      id, name, pin,
+      answered: Object.keys(State.answers).length,
+      correct: Object.values(State.answers).filter(x => x.isCorrect).length
+    };
+    list.unshift(newUser);
+    saveAccountsList(list);
+    try { localStorage.setItem(ACTIVE_USER_KEY, newUser.id); } catch (e) {}
+    State.currentUser = newUser;
+    saveState();
+    SoundFX.correct();
+    showToast('🎉 Đã tạo & lưu tiến độ cho ' + name + '!', 'ok');
+  }
+  document.getElementById('loginNameInput').value = '';
+  document.getElementById('loginPinInput').value = '';
+  renderAll();
+  closeAccountModal();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  try { localStorage.removeItem(ACTIVE_USER_KEY); } catch (e) {}
+  loadStateForUser(null);
+  SoundFX.click();
+  renderAll();
+  closeAccountModal();
+  showToast('Đã đăng xuất về chế độ Khách.', 'info');
+});
+
+document.getElementById('exportProgressBtn').addEventListener('click', () => {
+  const payload = {
+    exam: 'toeic_700_week_9_test',
+    user: State.currentUser ? State.currentUser.name : 'Guest',
+    exportedAt: new Date().toISOString(),
+    answers: State.answers,
+    flags: State.flags,
+    submitted: State.submitted,
+    timerSec: State.timerSec
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `toeic_week9_${(State.currentUser?.name || 'guest').replace(/\s+/g, '_')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  SoundFX.correct();
+  showToast('⬇ Đã tải file sao lưu tiến độ (.json)!', 'ok');
+});
+
+document.getElementById('importProgressBtn').addEventListener('click', () => {
+  document.getElementById('importJsonInput').value = '';
+  document.getElementById('importJsonInput').click();
+});
+
+document.getElementById('importJsonInput').addEventListener('change', e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data && typeof data.answers === 'object') {
+        State.answers = data.answers;
+        State.flags = data.flags || {};
+        State.submitted = !!data.submitted;
+        if (typeof data.timerSec === 'number') State.timerSec = data.timerSec;
+        saveState();
+        SoundFX.correct();
+        renderAll();
+        closeAccountModal();
+        showToast('⬆ Đã khôi phục tiến độ từ file .JSON!', 'ok');
+      } else {
+        throw new Error('Invalid');
+      }
+    } catch (err) {
+      SoundFX.wrong();
+      showToast('❌ File JSON không hợp lệ!', 'err');
+    }
+  };
+  reader.readAsText(file);
+});
+
+// Boot
+loadState();
+renderAll();
+</script>
+</body>
+</html>
